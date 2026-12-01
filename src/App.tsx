@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Header } from './components/Header';
 import { DailyAlmanac } from './components/DailyAlmanac';
 import { MilestoneVault } from './components/MilestoneVault';
@@ -17,6 +17,8 @@ import { usePersistedState } from './hooks/usePersistedState';
 import { Globe, ShieldCheck, Download } from 'lucide-react';
 
 const MEMORIES_KEY = 'keepsake_memories';
+// The one page that can show search matches: only the Vault filters on the query.
+const SEARCH_RESULTS_PATH = '/vault';
 
 export function App() {
   const [isFirstVisit] = useState(() => localStorage.getItem(MEMORIES_KEY) === null);
@@ -29,6 +31,22 @@ export function App() {
   useEffect(() => {
     document.title = 'Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar';
   }, []);
+
+  // The search box sits in the header on every page, but only the Vault acts on it. Anywhere
+  // else a search silently did nothing (seen live 2026-12-01: typing on the landing Almanac
+  // page changed nothing, with no results and no "no matches" line). When the query itself
+  // changes, take the visitor to the page where the results are. It deliberately does not
+  // fire on a mere page change, so leaving the Vault with a query still typed stays put.
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const previousQueryRef = useRef(searchQuery);
+  useEffect(() => {
+    const queryChanged = searchQuery !== previousQueryRef.current;
+    previousQueryRef.current = searchQuery;
+    if (queryChanged && searchQuery.trim() && pathname !== SEARCH_RESULTS_PATH) {
+      navigate(SEARCH_RESULTS_PATH);
+    }
+  }, [searchQuery, pathname, navigate]);
 
   const handleAddMemory = (newMem: MemoryItem) => {
     setMemories([newMem, ...memories]);
