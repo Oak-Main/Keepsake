@@ -80,14 +80,14 @@ export function App() {
       />
 
       {/* Main Content Area */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen lg:min-h-0">
 
         {showSampleBanner && (
           <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-900 text-sm rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 no-print">
             <span>
               You're viewing sample memories that show how Keepsake Almanac works. Add your own below — your entries won't be mixed with these samples.
             </span>
-            <button onClick={handleClearSamples} className="underline font-medium whitespace-nowrap">
+            <button onClick={handleClearSamples} className="underline font-medium whitespace-nowrap py-1 sm:py-0">
               Clear samples
             </button>
           </div>
@@ -172,9 +172,9 @@ export function App() {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-amber-900/60 text-xs">
             <div className="flex items-center space-x-4 text-amber-300/80">
-              <a href="/privacy/" className="hover:text-amber-100 transition">Privacy Policy</a>
+              <a href="/privacy/" className="hover:text-amber-100 transition py-1 sm:py-0">Privacy Policy</a>
               <span className="text-amber-800">•</span>
-              <a href="/terms/" className="hover:text-amber-100 transition">Terms of Service</a>
+              <a href="/terms/" className="hover:text-amber-100 transition py-1 sm:py-0">Terms of Service</a>
             </div>
             <p className="text-amber-200">
               © {new Date().getFullYear()} Oak and Main Developers LLC. All Rights Reserved.
