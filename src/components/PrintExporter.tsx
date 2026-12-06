@@ -51,7 +51,7 @@ export const PrintExporter: React.FC<PrintExporterProps> = ({ memories }) => {
               type="checkbox"
               checked={includeCover}
               onChange={e => setIncludeCover(e.target.checked)}
-              className="rounded text-amber-700 focus:ring-amber-500"
+              className="rounded text-amber-700 focus:ring-amber-500 w-6 h-6 sm:w-auto sm:h-auto"
             />
             <span className="font-semibold text-stone-800">Include Heritage Title Cover Page</span>
           </label>
@@ -60,7 +60,7 @@ export const PrintExporter: React.FC<PrintExporterProps> = ({ memories }) => {
               type="checkbox"
               checked={includeLineage}
               onChange={e => setIncludeLineage(e.target.checked)}
-              className="rounded text-amber-700 focus:ring-amber-500"
+              className="rounded text-amber-700 focus:ring-amber-500 w-6 h-6 sm:w-auto sm:h-auto"
             />
             <span className="font-semibold text-stone-800">Include Lineage & Generations Summary</span>
           </label>

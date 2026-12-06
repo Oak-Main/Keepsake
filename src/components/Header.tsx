@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Header Brand Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
           {/* Logo & Title */}
@@ -111,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Navigation Tabs */}
         <nav
           aria-label="Main sections"
-          className="flex space-x-1 sm:space-x-2 overflow-x-auto pt-4 mt-2 border-t border-amber-200/50 scrollbar-none [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none]"
+          className="flex space-x-2 overflow-x-auto pt-2 mt-1 sm:pt-4 sm:mt-2 border-t border-amber-200/50 scrollbar-none [mask-image:linear-gradient(to_right,black_92%,transparent)] sm:[mask-image:none]"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
