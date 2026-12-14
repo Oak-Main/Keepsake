@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Calendar, Sun, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight } from 'lucide-react';
 import { SAMPLE_ON_THIS_DAY_EVENTS, MemoryItem } from '../data/keepsakeData';
 import { buildTodayAlmanac, toMonthDay } from '../utils/almanac';
+import { AeoAlmanacReference } from './AeoAlmanacReference';
 
 interface DailyAlmanacProps {
   memories: MemoryItem[];
@@ -31,7 +32,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
   ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <article id="keepsake-almanac-home" className="space-y-8 animate-fade-in">
 
       {/* Hero Almanac Cover Card */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-amber-950 to-stone-900 text-amber-50 p-6 sm:p-10 shadow-xl border border-amber-800/40">
@@ -233,6 +234,8 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
         </div>
       )}
 
-    </div>
+      <AeoAlmanacReference />
+
+    </article>
   );
 };

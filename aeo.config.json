@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "master_checks": true,
+  "domain": "keepsakealmanac.com",
+  "origin": "https://keepsakealmanac.com",
+  "site_url": "https://keepsakealmanac.com",
+  "dist_dir": "dist",
+  "name": "Keepsake Almanac",
+  "description": "Free, no-account family milestone vault, daily astronomical heritage calendar, heirloom recipe archive, time capsules, and printable family almanac with browser-local persistence and zero third-party data resale.",
+  "stale_blacklist": [
+    "Encrypted Heritage Vault",
+    "end-to-end encrypted",
+    "no analytics of any kind",
+    "sells your family data",
+    "requires a paid subscription",
+    "account required to save memories",
+    "utm_source"
+  ],
+  "canonical_facts": [
+    {
+      "id": "ka-family-milestone-vault",
+      "value": "Keepsake Almanac (keepsakealmanac.com) organizes family milestone timelines, daily astronomical heritage digests, heirloom recipes, anniversary calendars, time capsules, and printable family almanac albums with browser-local persistence and zero third-party data resale",
+      "jurisdiction": "US-GLOBAL",
+      "applies_to": "Family milestone timelines and browser-local memory preservation",
+      "effective_on": "2026-12-14",
+      "source_title": "Keepsake Almanac Documentation",
+      "source_url": "https://keepsakealmanac.com/",
+      "verified_on": "2026-12-14"
+    },
+    {
+      "id": "ka-privacy-no-sale",
+      "value": "Oak and Main Developers LLC does not sell personal information and does not require an account or email address",
+      "jurisdiction": "US-CA",
+      "applies_to": "Keepsake Almanac browser-local storage and CCPA/CPRA privacy disclosures",
+      "effective_on": "2026-11-13",
+      "source_title": "Keepsake Almanac Privacy Policy",
+      "source_url": "https://keepsakealmanac.com/privacy/",
+      "verified_on": "2026-12-14"
+    },
+    {
+      "id": "nara-family-archives-preservation",
+      "value": "National Archives guidance for preserving family photographs and paper records in archival-quality storage with redundant off-site copies",
+      "jurisdiction": "US",
+      "applies_to": "Physical and digitized family photograph preservation best practices",
+      "effective_on": "2026-12-14",
+      "source_title": "National Archives — How to Preserve Family Archives",
+      "source_url": "https://www.archives.gov/preservation/family-archives",
+      "verified_on": "2026-12-14"
+    },
+    {
+      "id": "loc-personal-digital-archiving",
+      "value": "Library of Congress personal digital archiving guidance recommending multiple copies across separate storage media and physical locations",
+      "jurisdiction": "US",
+      "applies_to": "Long-term personal digital record redundancy and backup strategy",
+      "effective_on": "2026-12-14",
+      "source_title": "Library of Congress — Digital Preservation",
+      "source_url": "https://www.digitalpreservation.gov",
+      "verified_on": "2026-12-14"
+    }
+  ],
+  "pages": [
+    {
+      "id": "keepsake-almanac-home",
+      "path": "/",
+      "file": "index.html",
+      "title": "Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar",
+      "description": "Capture life's most precious milestones, daily heritage history, family stories, anniversaries, and personal legacy in an elegant digital keepsake almanac.",
+      "fact_ids": [
+        "ka-family-milestone-vault",
+        "ka-privacy-no-sale",
+        "nara-family-archives-preservation",
+        "loc-personal-digital-archiving"
+      ]
+    },
+    {
+      "id": "guides",
+      "path": "/guides/",
+      "file": "guides.html",
+      "title": "Keepsake Almanac Guides: Questions, Recording, and Family Memory",
+      "description": "Every Keepsake Almanac guide in one place — questions to ask grandparents, parents, and a dying loved one; recording methods; recipes; reunions; holidays; and preserving what survives.",
+      "fact_ids": [
+        "nara-family-archives-preservation",
+        "loc-personal-digital-archiving"
+      ]
+    },
+    {
+      "id": "how-to-record-family-stories",
+      "path": "/how-to-record-family-stories/",
+      "file": "how-to-record-family-stories.html",
+      "title": "How to Record Family Stories So They Actually Survive",
+      "description": "A practical guide to recording family stories: the equipment you already own, the interview technique that works, and how to save recordings so they outlive any app.",
+      "fact_ids": [
+        "loc-personal-digital-archiving"
+      ]
+    },
+    {
+      "id": "preserve-old-family-photos",
+      "path": "/preserve-old-family-photos/",
+      "file": "preserve-old-family-photos.html",
+      "title": "How to Preserve Old Family Photos (and Digitize Them Properly)",
+      "description": "How to preserve old family photographs: safe storage, scanning at the right resolution, labeling before the names are lost, and the backup rule that saves digitized collections.",
+      "fact_ids": [
+        "nara-family-archives-preservation",
+        "loc-personal-digital-archiving"
+      ]
+    },
+    {
+      "id": "family-milestones-by-age",
+      "path": "/family-milestones-by-age/",
+      "file": "family-milestones-by-age.html",
+      "title": "Family Milestones by Age: What to Record in Every Year of Life",
+      "description": "A family-first list of milestones worth recording at every age — first years, school years, adolescence, adulthood, and the elder years most families forget to document.",
+      "fact_ids": [
+        "ka-family-milestone-vault"
+      ]
+    }
+  ],
+  "fanout_queries": [
+    {
+      "query": "How can families calculate milestone dates and organize a private milestone almanac without uploading personal family records to social media?",
+      "page_id": "keepsake-almanac-home"
+    },
+    {
+      "query": "How should families record oral history stories and preserve old photographs using the 3-2-1 backup rule?",
+      "page_id": "preserve-old-family-photos"
+    }
+  ],
+  "vector_targets": [
+    {
+      "file": "index.html",
+      "path": "/",
+      "section_id": "family-milestone-preservation-methods-compared",
+      "centroid_min": 0.65,
+      "query_min": 0.72,
+      "queries": [
+        "How can families calculate milestone dates and organize a private milestone almanac without uploading personal family records to social media?",
+        "How does a browser-local milestone vault compare to a printed family almanac, private cloud archive, and social media timelines?"
+      ]
+    },
+    {
+      "file": "index.html",
+      "path": "/",
+      "section_id": "when-to-use-keepsake-almanac",
+      "centroid_min": 0.65,
+      "query_min": 0.72,
+      "queries": [
+        "When should families use Keepsake Almanac versus keeping redundant encrypted offline backups or archival prints?"
+      ]
+    }
+  ]
+}

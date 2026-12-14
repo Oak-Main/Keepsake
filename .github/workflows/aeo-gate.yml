@@ -1,0 +1,93 @@
+name: AEO Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aeo-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aeo-gate:
+    name: AEO Markdown Mirrors & Build Linter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python AEO dependencies
+        run: python -m pip install --upgrade pip beautifulsoup4 httpx
+
+      - name: Install Node dependencies, lint, and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+
+      - name: Compile CITABLE Markdown mirrors, llms.txt, and kv_upload.json
+        run: |
+          python scripts/compile_md_mirrors.py \
+            --config aeo.config.json \
+            --dist-dir dist
+
+      - name: Run Deterministic AEO Build Linter (Master Mode)
+        run: |
+          python scripts/aeo_build_linter.py \
+            --config aeo.config.json \
+            --dist-dir dist \
+            --mode master
+
+      - name: Verify llms.txt byte budget, zero UTM params, and kv_upload.json integrity
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          kv_dir = pathlib.Path("dist/_aeo_kv")
+          llms_bytes = (kv_dir / "llms.txt").read_bytes()
+          assert 0 < len(llms_bytes) < 4096, f"llms.txt size out of bounds: {len(llms_bytes)} bytes"
+          assert not re.search(r"[?&]utm_[a-z0-9_]+=", llms_bytes.decode("utf-8"), re.I), "UTM param found in llms.txt"
+
+          kv_entries = json.loads((kv_dir / "kv_upload.json").read_text(encoding="utf-8"))
+          assert isinstance(kv_entries, list) and len(kv_entries) > 0, "kv_upload.json must be non-empty"
+          for entry in kv_entries:
+              assert not re.search(r"[?&]utm_[a-z0-9_]+=", entry["value"], re.I), f"UTM param found in {entry['key']}"
+          print(f"OK: llms.txt={len(llms_bytes)} bytes, kv_upload.json entries={len(kv_entries)}")
+          PY
+
+      - name: Run Gemini Cosine Similarity Gate (if GEMINI_API_KEY configured)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/aeo_cosine_gate.py \
+            --config aeo.config.json \
+            --dist-dir dist
+
+      - name: Upload kv_upload.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeo-kv-upload
+          path: dist/_aeo_kv/kv_upload.json
+          if-no-files-found: error
