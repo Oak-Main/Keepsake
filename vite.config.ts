@@ -15,7 +15,7 @@ export default defineConfig({
         // /privacy/ and /terms/ are server-rendered at the edge
         // (fleet-legal-pages), so the service worker must not answer them
         // with the app shell.
-        navigateFallbackDenylist: [/^\/privacy/, /^\/terms/],
+        navigateFallbackDenylist: [/^\/privacy/, /^\/terms/, /^\/llms\.txt$/, /\.md$/, /^\/aeo\//],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
       },
     }),
