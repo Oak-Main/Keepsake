@@ -75,7 +75,7 @@
     {
       "id": "guides",
       "path": "/guides/",
-      "file": "guides.html",
+      "file": "guides/index.html",
       "title": "Keepsake Almanac Guides: Questions, Recording, and Family Memory",
       "description": "Every Keepsake Almanac guide in one place — questions to ask grandparents, parents, and a dying loved one; recording methods; recipes; reunions; holidays; and preserving what survives.",
       "fact_ids": [
@@ -86,7 +86,7 @@
     {
       "id": "how-to-record-family-stories",
       "path": "/how-to-record-family-stories/",
-      "file": "how-to-record-family-stories.html",
+      "file": "how-to-record-family-stories/index.html",
       "title": "How to Record Family Stories So They Actually Survive",
       "description": "A practical guide to recording family stories: the equipment you already own, the interview technique that works, and how to save recordings so they outlive any app.",
       "fact_ids": [
@@ -96,7 +96,7 @@
     {
       "id": "preserve-old-family-photos",
       "path": "/preserve-old-family-photos/",
-      "file": "preserve-old-family-photos.html",
+      "file": "preserve-old-family-photos/index.html",
       "title": "How to Preserve Old Family Photos (and Digitize Them Properly)",
       "description": "How to preserve old family photographs: safe storage, scanning at the right resolution, labeling before the names are lost, and the backup rule that saves digitized collections.",
       "fact_ids": [
@@ -107,7 +107,7 @@
     {
       "id": "family-milestones-by-age",
       "path": "/family-milestones-by-age/",
-      "file": "family-milestones-by-age.html",
+      "file": "family-milestones-by-age/index.html",
       "title": "Family Milestones by Age: What to Record in Every Year of Life",
       "description": "A family-first list of milestones worth recording at every age — first years, school years, adolescence, adulthood, and the elder years most families forget to document.",
       "fact_ids": [
