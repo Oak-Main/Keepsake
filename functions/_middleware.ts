@@ -5,7 +5,9 @@ interface Env {
 
 const CANONICAL_HOST = "keepsakealmanac.com";
 const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`;
-const SAFE_MD_PATH = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+// Client-side routes (src/App.tsx) listed in public/sitemap.xml.
+const SPA_ROUTES = new Set<string>(["/almanac", "/vault", "/calendar", "/heritage", "/capsules", "/export"]);
+const SAFE_MD_PATH =/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
 const ALLOWED_MD_PATHS = new Set<string>([
   "/llms.txt",
@@ -113,8 +115,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
   }
 
-  const response = await next();
+  let response = await next();
   const ct = (response.headers.get("content-type") || "").toLowerCase();
+
+  // The tool pages are client-side routes served from the one index.html, whose canonical and
+  // og:url name the home page. Left alone, every tool page tells search engines it is a copy of
+  // the home page (IMP-06, RC-03). Point both at the page's own address, without a trailing
+  // slash, which is the form the sitemap lists and the app's navigation links to.
+  const spaRoute = p.replace(/\/+$/, "");
+  if (response.status === 200 && ct.includes("text/html") && SPA_ROUTES.has(spaRoute)) {
+    const self = `${CANONICAL_ORIGIN}${spaRoute}`;
+    response = new HTMLRewriter()
+      .on('link[rel="canonical"]', { element: (el) => el.setAttribute("href", self) })
+      .on('meta[property="og:url"]', { element: (el) => el.setAttribute("content", self) })
+      .transform(response);
+  }
+
   if (response.status === 200 && ct.includes("text/html")) {
     const mdPath = htmlRouteToMdPath(p);
     if (mdPath) {
