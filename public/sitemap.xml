@@ -37,13 +37,13 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://keepsakealmanac.com/privacy</loc>
+    <loc>https://keepsakealmanac.com/privacy/</loc>
     <lastmod>2026-08-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://keepsakealmanac.com/terms</loc>
+    <loc>https://keepsakealmanac.com/terms/</loc>
     <lastmod>2026-08-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
