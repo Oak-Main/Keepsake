@@ -4,19 +4,24 @@ import type { MemoryItem, MemoryNote } from '../data/keepsakeData';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { toLocalISODate } from '../utils/almanac';
 import { isSample } from '../utils/vaultRecords';
+import { EntryActions } from './EntryActions';
 
 interface MemoryDetailModalProps {
   memory: MemoryItem | null;
   onClose: () => void;
   onToggleFavorite: (id: string) => void;
   onAddNote: (id: string, note: MemoryNote) => void;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 export const MemoryDetailModal: React.FC<MemoryDetailModalProps> = ({
   memory,
   onClose,
   onToggleFavorite,
-  onAddNote
+  onAddNote,
+  onEdit,
+  onDelete
 }) => {
   const [newCommentText, setNewCommentText] = useState('');
   const [newCommentAuthor, setNewCommentAuthor] = useState('');
@@ -93,6 +98,9 @@ export const MemoryDetailModal: React.FC<MemoryDetailModalProps> = ({
             <h2 id="memory-detail-title" className="text-2xl sm:text-3xl font-serif-title font-bold text-stone-900">
               {memory.title}
             </h2>
+            {!sample && (
+              <EntryActions title={memory.title} onEdit={() => onEdit(memory.id)} onDelete={() => onDelete(memory.id)} />
+            )}
           </div>
 
           {memory.imageUrl && (

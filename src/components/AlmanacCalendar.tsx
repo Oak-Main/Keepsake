@@ -1,21 +1,36 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Gift, Bell } from 'lucide-react';
 import type { CalendarEvent } from '../data/keepsakeData';
 import { useVaultCollection } from '../hooks/useVault';
-import { isSameCalendarDay } from '../utils/almanac';
+import { useToday } from '../hooks/useToday';
+import { countdown, daysInMonth as countDays, formatDay, nextOccurrence, occursOn, parseDay, repeatsYearly } from '../utils/dates';
+import { isSample } from '../utils/vaultRecords';
+import { EntryActions } from './EntryActions';
 
-const today = new Date();
+const TYPE_ICONS: Record<string, string> = {
+  Birthday: '🎂', Anniversary: '💍', Tradition: '🍂', Memorial: '🕯️', Harvest: '🌾',
+};
+
+function yearsSince(evt: CalendarEvent, next: string): string | null {
+  const start = parseDay(evt.date);
+  const years = start ? Number(next.slice(0, 4)) - start.year : 0;
+  return start && years > 0 ? `${years} ${years === 1 ? 'year' : 'years'} since ${start.year}` : null;
+}
 
 export const AlmanacCalendar: React.FC = () => {
-  const [viewYear, setViewYear] = useState<number>(today.getFullYear());
-  const [currentMonthIndex, setCurrentMonthIndex] = useState<number>(today.getMonth());
+  const today = useToday();
+  const [viewYear, setViewYear] = useState<number>(() => Number(today.slice(0, 4)));
+  const [currentMonthIndex, setCurrentMonthIndex] = useState<number>(() => Number(today.slice(5, 7)) - 1);
   const [events, setEvents] = useVaultCollection('calendarEvents');
   const [showAddEvent, setShowAddEvent] = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventDate, setNewEventDate] = useState('');
-  const [newEventType, setNewEventType] = useState<'Birthday' | 'Anniversary' | 'Tradition' | 'Memorial'>('Birthday');
+  const [newEventType, setNewEventType] = useState<CalendarEvent['type']>('Birthday');
   const [newEventNotes, setNewEventNotes] = useState('');
+  const [newEventRepeats, setNewEventRepeats] = useState(true);
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -40,27 +55,68 @@ export const AlmanacCalendar: React.FC = () => {
     }
   };
 
-  const handleAddEventSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newEventTitle || !newEventDate) return;
-
-    const newEvt: CalendarEvent = {
-      id: `evt-${Date.now()}`,
-      title: newEventTitle,
-      date: newEventDate,
-      type: newEventType,
-      personOrGroup: "Family",
-      notes: newEventNotes
-    };
-
-    setEvents(current => [newEvt, ...current]);
+  const closeForm = () => {
+    setEditingId(null);
     setNewEventTitle('');
     setNewEventDate('');
+    setNewEventType('Birthday');
     setNewEventNotes('');
+    setNewEventRepeats(true);
     setShowAddEvent(false);
   };
 
-  const daysInMonth = new Date(viewYear, currentMonthIndex + 1, 0).getDate();
+  const startEditing = (evt: CalendarEvent) => {
+    setEditingId(evt.id);
+    setNewEventTitle(evt.title);
+    setNewEventDate(evt.date);
+    setNewEventType(evt.type);
+    setNewEventNotes(evt.notes);
+    setNewEventRepeats(repeatsYearly(evt));
+    setShowAddEvent(true);
+    // The form sits at the top of the page, away from the entry's button.
+    setTimeout(() => titleRef.current?.focus());
+  };
+
+  const handleDelete = (id: string) => {
+    setEvents(current => current.filter(evt => evt.id !== id));
+    if (editingId === id) closeForm();
+  };
+
+  const handleEventSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEventTitle || !newEventDate) return;
+
+    const fields = {
+      title: newEventTitle,
+      date: newEventDate,
+      type: newEventType,
+      notes: newEventNotes,
+      repeats: newEventRepeats
+    };
+
+    if (editingId) {
+      setEvents(current => current.map(evt => evt.id === editingId ? { ...evt, ...fields } : evt));
+    } else {
+      setEvents(current => [{ id: `evt-${Date.now()}`, personOrGroup: 'Family', ...fields }, ...current]);
+    }
+    closeForm();
+  };
+
+  const upcoming: { evt: CalendarEvent; next: string }[] = [];
+  const past: CalendarEvent[] = [];
+  for (const evt of events) {
+    const next = nextOccurrence(evt, today);
+    if (next) upcoming.push({ evt, next });
+    else past.push(evt);
+  }
+  upcoming.sort((a, b) => a.next.localeCompare(b.next));
+  past.sort((a, b) => b.date.localeCompare(a.date));
+
+  const actions = (evt: CalendarEvent) => !isSample('calendarEvents', evt.id) && (
+    <EntryActions dark title={evt.title} onEdit={() => startEditing(evt)} onDelete={() => handleDelete(evt.id)} />
+  );
+
+  const daysInMonth = countDays(viewYear, currentMonthIndex + 1);
   const firstDayOfWeek = new Date(viewYear, currentMonthIndex, 1).getDay();
 
   return (
@@ -78,7 +134,7 @@ export const AlmanacCalendar: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setShowAddEvent(!showAddEvent)}
+          onClick={() => showAddEvent ? closeForm() : setShowAddEvent(true)}
           className="px-4 py-2 bg-amber-900 hover:bg-amber-950 text-amber-100 font-medium text-xs rounded-lg transition shadow-xs flex items-center space-x-2 self-start sm:self-auto"
         >
           <Bell className="w-4 h-4 text-amber-300" aria-hidden="true" />
@@ -88,13 +144,14 @@ export const AlmanacCalendar: React.FC = () => {
 
       {/* Add Event Form Modal / Inline */}
       {showAddEvent && (
-        <form onSubmit={handleAddEventSubmit} className="bg-amber-100/70 p-6 rounded-2xl border border-amber-300 shadow-sm space-y-4">
-          <h3 className="text-base font-serif-title font-bold text-amber-950">Add New Family Anniversary or Event</h3>
+        <form onSubmit={handleEventSubmit} className="bg-amber-100/70 p-6 rounded-2xl border border-amber-300 shadow-sm space-y-4">
+          <h3 className="text-base font-serif-title font-bold text-amber-950">{editingId ? 'Edit This Date' : 'Add New Family Anniversary or Event'}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label htmlFor="cal-event-title" className="block text-xs font-semibold text-amber-900 mb-1">Event Title</label>
               <input
                 id="cal-event-title"
+                ref={titleRef}
                 type="text"
                 required
                 placeholder="e.g. Uncle John's Birthday"
@@ -113,19 +170,30 @@ export const AlmanacCalendar: React.FC = () => {
                 onChange={e => setNewEventDate(e.target.value)}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm"
               />
+              <label className="mt-2 flex items-center gap-2 text-xs text-stone-800 cursor-pointer py-1">
+                <input
+                  type="checkbox"
+                  checked={newEventRepeats}
+                  onChange={e => setNewEventRepeats(e.target.checked)}
+                  className="w-4 h-4 accent-amber-800"
+                />
+                <span>Repeats every year</span>
+              </label>
+              <p className="text-xs text-stone-600">For a birthday or anniversary, use the original year if you know it.</p>
             </div>
             <div>
               <label htmlFor="cal-event-type" className="block text-xs font-semibold text-amber-900 mb-1">Category Type</label>
               <select
                 id="cal-event-type"
                 value={newEventType}
-                onChange={e => setNewEventType(e.target.value as any)}
+                onChange={e => setNewEventType(e.target.value as CalendarEvent['type'])}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm"
               >
                 <option value="Birthday">Birthday</option>
                 <option value="Anniversary">Anniversary</option>
                 <option value="Tradition">Tradition</option>
                 <option value="Memorial">Memorial</option>
+                <option value="Harvest">Harvest</option>
               </select>
             </div>
           </div>
@@ -144,7 +212,7 @@ export const AlmanacCalendar: React.FC = () => {
             type="submit"
             className="px-4 py-2 bg-amber-900 text-amber-100 font-medium text-xs rounded-lg hover:bg-amber-950"
           >
-            Save Event to Calendar
+            {editingId ? 'Save Changes' : 'Save Event to Calendar'}
           </button>
         </form>
       )}
@@ -195,8 +263,8 @@ export const AlmanacCalendar: React.FC = () => {
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const dayNum = idx + 1;
               const formattedDateStr = `${viewYear}-${String(currentMonthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-              const dayEvts = events.filter(e => e.date === formattedDateStr);
-              const isToday = isSameCalendarDay(new Date(viewYear, currentMonthIndex, dayNum), today);
+              const dayEvts = events.filter(e => occursOn(e, formattedDateStr));
+              const isToday = formattedDateStr === today;
 
               return (
                 <div
@@ -227,7 +295,7 @@ export const AlmanacCalendar: React.FC = () => {
                           className="px-1.5 py-0.5 text-[9px] bg-amber-900 text-amber-100 rounded truncate font-medium"
                           title={de.title}
                         >
-                          {de.type === 'Birthday' ? '🎂' : '💍'} {de.title}
+                          {TYPE_ICONS[de.type] ?? '📅'} {de.title}
                         </div>
                       ))}
                     </div>
@@ -251,23 +319,46 @@ export const AlmanacCalendar: React.FC = () => {
               {events.length === 0 && (
                 <p className="text-sm text-amber-200/80 font-garamond italic">No dates yet. Add a birthday or anniversary to begin.</p>
               )}
-              {events.map((evt) => (
+              {events.length > 0 && upcoming.length === 0 && (
+                <p className="text-sm text-amber-200/80 font-garamond italic">Nothing coming up.</p>
+              )}
+              {upcoming.map(({ evt, next }) => (
                 <div key={evt.id} className="p-3.5 rounded-xl bg-amber-900/40 border border-amber-700/40 space-y-1">
                   <div className="flex items-center justify-between text-xs text-amber-300 font-medium">
                     <span>{evt.type}</span>
-                    <span>{evt.date}</span>
+                    <span>{countdown(today, next)}</span>
                   </div>
                   <h4 className="text-sm font-semibold text-amber-100">
                     {evt.title}
                   </h4>
+                  <p className="text-xs text-amber-200/90">
+                    {[formatDay(next), yearsSince(evt, next)].filter(Boolean).join(' · ')}
+                  </p>
+                  {evt.date.endsWith('-02-29') && !next.endsWith('-02-29') && (
+                    <p className="text-xs text-amber-200/90">February 29 falls on February 28 this time.</p>
+                  )}
                   {evt.notes && (
                     <p className="text-xs text-amber-200/70 font-garamond italic">
                       "{evt.notes}"
                     </p>
                   )}
+                  {actions(evt)}
                 </div>
               ))}
             </div>
+
+            {past.length > 0 && (
+              <div className="space-y-3 pt-4 border-t border-amber-800/40">
+                <h3 className="text-sm font-serif-title font-bold text-amber-100">Past Dates</h3>
+                {past.map(evt => (
+                  <div key={evt.id} className="p-3.5 rounded-xl bg-amber-900/20 border border-amber-700/30 space-y-1">
+                    <h4 className="text-sm font-semibold text-amber-100">{evt.title}</h4>
+                    <p className="text-xs text-amber-200/90">{formatDay(evt.date)}</p>
+                    {actions(evt)}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

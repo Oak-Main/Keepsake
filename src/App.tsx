@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { Header } from './components/Header';
 import { DailyAlmanac } from './components/DailyAlmanac';
 import { MilestoneVault } from './components/MilestoneVault';
@@ -24,13 +24,30 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingMemory, setEditingMemory] = useState<MemoryItem | null>(null);
+  const navigate = useNavigate();
   const selectedMemory = memories.find(m => m.id === selectedId) ?? null;
 
   useEffect(() => {
     document.title = 'Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar';
   }, []);
 
-  const handleAddMemory = (newMem: MemoryItem) => setMemories(current => [newMem, ...current]);
+  const handleSaveMemory = (saved: MemoryItem) => setMemories(current =>
+    // An entry deleted in another tab meanwhile is added back, not lost.
+    current.some(m => m.id === saved.id)
+      ? current.map(m => m.id === saved.id ? { ...saved, notes: m.notes, isFavorite: m.isFavorite } : m)
+      : [saved, ...current]
+  );
+
+  const handleEditMemory = (id: string) => {
+    setSelectedId(null);
+    setEditingMemory(memories.find(m => m.id === id) ?? null);
+  };
+
+  const handleDeleteMemory = (id: string) => {
+    setSelectedId(null);
+    setMemories(current => current.filter(m => m.id !== id));
+  };
 
   const handleAddNote = (id: string, note: MemoryNote) => {
     setMemories(current => current.map(m => m.id === id ? { ...m, notes: [...(m.notes ?? []), note] } : m));
@@ -55,6 +72,7 @@ export function App() {
         onOpenAddModal={() => setIsAddModalOpen(true)}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        onSubmitSearch={() => navigate('/vault')}
       />
 
       {/* Main Content Area */}
@@ -147,6 +165,9 @@ export function App() {
               <a href="/privacy/" className="hover:text-amber-100 transition py-1 sm:py-0">Privacy Policy</a>
               <span className="text-amber-800">•</span>
               <a href="/terms/" className="hover:text-amber-100 transition py-1 sm:py-0">Terms of Service</a>
+              <span className="text-amber-800">•</span>
+              {/* public/analytics-choice.js answers this button */}
+              <button type="button" data-analytics-choice className="hover:text-amber-100 transition py-1 sm:py-0">Analytics Choice</button>
             </div>
             <p className="text-amber-200">
               © {new Date().getFullYear()} Oak and Main Developers LLC. All Rights Reserved.
@@ -157,9 +178,11 @@ export function App() {
 
       {/* Modals */}
       <AddMemoryModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddMemory={handleAddMemory}
+        key={editingMemory?.id ?? 'new'}
+        isOpen={isAddModalOpen || editingMemory !== null}
+        editing={editingMemory}
+        onClose={() => { setIsAddModalOpen(false); setEditingMemory(null); }}
+        onSaveMemory={handleSaveMemory}
       />
 
       <MemoryDetailModal
@@ -168,6 +191,8 @@ export function App() {
         onClose={() => setSelectedId(null)}
         onToggleFavorite={handleToggleFavorite}
         onAddNote={handleAddNote}
+        onEdit={handleEditMemory}
+        onDelete={handleDeleteMemory}
       />
 
     </div>

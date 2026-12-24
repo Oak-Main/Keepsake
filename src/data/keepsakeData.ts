@@ -48,7 +48,6 @@ export interface AlmanacDay {
   lunarIcon: string;
   weatherLore: string;
   quote: { text: string; author: string };
-  onThisDayEvents: OnThisDayEvent[];
 }
 
 export interface TimeCapsule {
@@ -58,7 +57,8 @@ export interface TimeCapsule {
   unlockDate: string;
   isUnlocked: boolean;
   contributor: string;
-  previewText: string;
+  previewText: string; // written on the outside, readable while sealed
+  message?: string; // hidden until unlockDate; see utils/capsules.ts
   sealedSecretCount: number;
 }
 
@@ -233,21 +233,22 @@ export interface CalendarEvent {
   type: 'Birthday' | 'Anniversary' | 'Tradition' | 'Memorial' | 'Harvest';
   personOrGroup: string;
   notes: string;
+  repeats?: boolean; // every year unless false
 }
 
 export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
   {
     id: "evt-1",
-    title: "Grandmother Rose's 102nd Birth Anniversary",
-    date: "2026-08-14",
+    title: "Grandmother Rose's Birthday",
+    date: "1924-08-14",
     type: "Birthday",
     personOrGroup: "Rose Sterling Harrison",
     notes: "Bake her favorite blackberry cardamom pie & share memories over dinner."
   },
   {
     id: "evt-2",
-    title: "David & Clara 45th Sapphire Wedding Anniversary",
-    date: "2026-09-18",
+    title: "David & Clara's Wedding Anniversary",
+    date: "2010-09-18",
     type: "Anniversary",
     personOrGroup: "David & Clara Harrison",
     notes: "Family weekend trip to Emerald Bay Cottage."
@@ -255,7 +256,7 @@ export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
   {
     id: "evt-3",
     title: "Annual Autumn Harvest Lantern Walk",
-    date: "2026-10-18",
+    date: "1985-10-18",
     type: "Tradition",
     personOrGroup: "Entire Family",
     notes: "Craft parchment lanterns & gather at Pine Hill Orchard at dusk."
@@ -263,7 +264,7 @@ export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
   {
     id: "evt-4",
     title: "Great-Grandfather Arthur's Memorial Remembrance Day",
-    date: "2026-11-03",
+    date: "1994-11-03",
     type: "Memorial",
     personOrGroup: "Arthur Sterling",
     notes: "Light a memorial candle in the library & read his woodshop journal entry."

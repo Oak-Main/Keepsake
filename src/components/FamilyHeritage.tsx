@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Shield, MapPin, Plus } from 'lucide-react';
 import type { FamilyMember } from '../data/keepsakeData';
 import { useVaultCollection } from '../hooks/useVault';
 import { isSample } from '../utils/vaultRecords';
+import { EntryActions } from './EntryActions';
 import { RecommendedResources } from './RecommendedResources';
 
 export const FamilyHeritage: React.FC = () => {
@@ -10,37 +11,59 @@ export const FamilyHeritage: React.FC = () => {
   const showsSamples = familyMembers.some(m => isSample('familyMembers', m.id));
   const [selectedGen, setSelectedGen] = useState<string>('All');
   const [showAddMember, setShowAddMember] = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
-  const [birthYear, setBirthYear] = useState('');
   const [hometown, setHometown] = useState('');
   const [motto, setMotto] = useState('');
-  const [generation, setGeneration] = useState<'Ancestors' | 'Grandparents' | 'Parents' | 'Current Gen'>('Grandparents');
+  const [generation, setGeneration] = useState<FamilyMember['generation']>('Grandparents');
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const closeForm = () => {
+    setEditingId(null);
+    setName('');
+    setRelation('');
+    setHometown('');
+    setMotto('');
+    setGeneration('Grandparents');
+    setShowAddMember(false);
+  };
+
+  const startEditing = (mem: FamilyMember) => {
+    setEditingId(mem.id);
+    setName(mem.name);
+    setRelation(mem.relation);
+    setHometown(mem.hometown);
+    setMotto(mem.motto);
+    setGeneration(mem.generation);
+    setShowAddMember(true);
+    // The form sits at the top of the page, away from the person's card.
+    setTimeout(() => nameRef.current?.focus());
+  };
+
+  const handleDelete = (id: string) => {
+    setFamilyMembers(current => current.filter(m => m.id !== id));
+    if (editingId === id) closeForm();
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name) return;
 
-    const newMem: FamilyMember = {
-      id: `fam-${Date.now()}`,
-      name,
-      relation,
-      birthYear,
-      hometown,
-      motto,
-      avatarUrl: "/images/avatar-placeholder.svg",
-      generation,
-      keyMemoriesCount: 1
-    };
-
-    setFamilyMembers(current => [...current, newMem]);
-    setName('');
-    setRelation('');
-    setBirthYear('');
-    setHometown('');
-    setMotto('');
-    setShowAddMember(false);
+    const fields = { name, relation, hometown, motto, generation };
+    if (editingId) {
+      setFamilyMembers(current => current.map(m => m.id === editingId ? { ...m, ...fields } : m));
+    } else {
+      setFamilyMembers(current => [...current, {
+        id: `fam-${Date.now()}`,
+        ...fields,
+        birthYear: '',
+        avatarUrl: "/images/avatar-placeholder.svg",
+        keyMemoriesCount: 0
+      }]);
+    }
+    closeForm();
   };
 
   const filteredMembers = familyMembers.filter(m => selectedGen === 'All' || m.generation === selectedGen);
@@ -95,23 +118,24 @@ export const FamilyHeritage: React.FC = () => {
           Showing {filteredMembers.length} Family Keepers
         </span>
         <button
-          onClick={() => setShowAddMember(!showAddMember)}
+          onClick={() => showAddMember ? closeForm() : setShowAddMember(true)}
           className="px-3.5 py-1.5 bg-amber-900 hover:bg-amber-950 text-amber-100 text-xs font-medium rounded-lg transition flex items-center space-x-1.5"
         >
           <Plus className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-          <span>{showAddMember ? 'Close Form' : '+ Add Family Keeper'}</span>
+          <span>{showAddMember ? 'Close Form' : 'Add Family Keeper'}</span>
         </button>
       </div>
 
       {/* Add Member Form */}
       {showAddMember && (
-        <form onSubmit={handleAddSubmit} className="bg-amber-100/70 p-6 rounded-2xl border border-amber-300 shadow-sm space-y-4">
-          <h3 className="text-base font-serif-title font-bold text-amber-950">Add Family Member to Lineage</h3>
+        <form onSubmit={handleSubmit} className="bg-amber-100/70 p-6 rounded-2xl border border-amber-300 shadow-sm space-y-4">
+          <h3 className="text-base font-serif-title font-bold text-amber-950">{editingId ? 'Edit This Family Member' : 'Add Family Member to Lineage'}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label htmlFor="fam-name" className="block text-xs font-semibold text-amber-900 mb-1">Full Name & Dates</label>
               <input
                 id="fam-name"
+                ref={nameRef}
                 type="text"
                 required
                 placeholder="e.g. Rose Sterling Harrison"
@@ -137,7 +161,7 @@ export const FamilyHeritage: React.FC = () => {
               <select
                 id="fam-generation"
                 value={generation}
-                onChange={e => setGeneration(e.target.value as any)}
+                onChange={e => setGeneration(e.target.value as FamilyMember['generation'])}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm"
               >
                 <option value="Ancestors">Ancestors</option>
@@ -175,7 +199,7 @@ export const FamilyHeritage: React.FC = () => {
             type="submit"
             className="px-4 py-2 bg-amber-900 text-amber-100 font-medium text-xs rounded-lg hover:bg-amber-950"
           >
-            Save to Family Tree
+            {editingId ? 'Save Changes' : 'Save to Family Tree'}
           </button>
         </form>
       )}
@@ -199,7 +223,9 @@ export const FamilyHeritage: React.FC = () => {
                 <span className="px-2.5 py-0.5 text-[10px] uppercase font-bold tracking-wider bg-amber-100 text-amber-900 rounded-full border border-amber-200">
                   {mem.generation}
                 </span>
-                <span className="text-xs text-amber-800 font-medium">{mem.keyMemoriesCount} Archived Stories</span>
+                {isSample('familyMembers', mem.id) && (
+                  <span className="text-xs text-amber-800 font-medium">{mem.keyMemoriesCount} Archived Stories</span>
+                )}
               </div>
 
               <h3 className="text-lg font-serif-title font-bold text-stone-900">
@@ -208,17 +234,25 @@ export const FamilyHeritage: React.FC = () => {
 
               <div className="text-xs text-amber-900 font-medium flex items-center space-x-3">
                 <span>{mem.relation}</span>
-                <span>•</span>
-                <span className="flex items-center space-x-1">
-                  <MapPin className="w-3 h-3 text-amber-700" aria-hidden="true" />
-                  <span>{mem.hometown}</span>
-                </span>
+                {mem.hometown && (
+                  <>
+                    <span>•</span>
+                    <span className="flex items-center space-x-1">
+                      <MapPin className="w-3 h-3 text-amber-700" aria-hidden="true" />
+                      <span>{mem.hometown}</span>
+                    </span>
+                  </>
+                )}
               </div>
 
               {mem.motto && (
                 <p className="text-xs text-stone-600 font-garamond italic pt-1 border-t border-amber-100">
                   "{mem.motto}"
                 </p>
+              )}
+
+              {!isSample('familyMembers', mem.id) && (
+                <EntryActions title={mem.name} onEdit={() => startEditing(mem)} onDelete={() => handleDelete(mem.id)} />
               )}
             </div>
           </div>

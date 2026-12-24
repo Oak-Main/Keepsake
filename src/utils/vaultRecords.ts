@@ -118,7 +118,7 @@ function repairFamilyMember(raw: Raw, r: Reader): FamilyMember {
 }
 
 function repairCalendarEvent(raw: Raw, r: Reader): CalendarEvent {
-  return {
+  const event: CalendarEvent = {
     ...raw,
     id: r.text('id'),
     title: r.text('title', 'Untitled date'),
@@ -127,10 +127,13 @@ function repairCalendarEvent(raw: Raw, r: Reader): CalendarEvent {
     personOrGroup: r.text('personOrGroup', 'Family'),
     notes: r.text('notes'),
   };
+  if (raw.repeats === false) event.repeats = false;
+  else delete event.repeats;
+  return event;
 }
 
 function repairTimeCapsule(raw: Raw, r: Reader): TimeCapsule {
-  return {
+  const capsule: TimeCapsule = {
     ...raw,
     id: r.text('id'),
     title: r.text('title', 'Untitled capsule'),
@@ -141,6 +144,10 @@ function repairTimeCapsule(raw: Raw, r: Reader): TimeCapsule {
     previewText: r.text('previewText'),
     sealedSecretCount: r.number('sealedSecretCount', 0),
   };
+  const message = r.optionalText('message');
+  if (message === undefined) delete capsule.message;
+  else capsule.message = message;
+  return capsule;
 }
 
 export interface CollectionRecords {

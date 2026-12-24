@@ -7,12 +7,14 @@ interface HeaderProps {
   onOpenAddModal: () => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  onSubmitSearch: () => void; // results are shown in the vault
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenAddModal,
   searchQuery,
-  setSearchQuery
+  setSearchQuery,
+  onSubmitSearch
 }) => {
   const location = useLocation();
   const almanac = useMemo(() => buildTodayAlmanac(new Date()), []);
@@ -72,19 +74,25 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Action Bar & Search */}
           <div className="flex items-center space-x-3">
-            <div className="relative flex-1 md:w-64">
+            <form
+              role="search"
+              onSubmit={(e) => { e.preventDefault(); onSubmitSearch(); }}
+              className="relative flex-1 md:w-64"
+            >
               <label htmlFor="site-search" className="sr-only">Search stories, recipes, dates</label>
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" aria-hidden="true" />
               <input
                 id="site-search"
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 placeholder="Search stories, recipes, dates..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm bg-white/90 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-600 focus:border-amber-500 text-stone-800 placeholder-stone-400 transition"
+                className="w-full pl-9 pr-4 py-2 text-sm bg-white/90 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-600 focus:border-amber-500 text-stone-800 placeholder-stone-400 transition [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 rounded focus:outline-none focus:ring-2 focus:ring-amber-600"
@@ -92,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-            </div>
+            </form>
 
             <button
               onClick={onOpenAddModal}

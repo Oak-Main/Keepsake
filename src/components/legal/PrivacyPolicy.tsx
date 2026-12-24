@@ -44,7 +44,7 @@ export const PrivacyPolicy: React.FC = () => {
             <em> you choose to type into it</em>: memory entries, family member details,
             calendar events, and time capsule entries (which may include names, relationships,
             birth/death years, locations, life events, and any photo URLs you provide). The
-            second is collected automatically when a page loads: Google Analytics records a
+            second is collected automatically when a page loads: Google Analytics, where it is on, records a
             random cookie identifier, your approximate location, device and browser type, the
             referring page and the pages you view (see Analytics below), and our host,
             Cloudflare, processes your IP address and request details to deliver the site.
@@ -83,21 +83,27 @@ export const PrivacyPolicy: React.FC = () => {
 
           <h2 className="text-lg font-serif-title font-bold text-stone-900 mt-6">Analytics</h2>
           <p>
-            We use Google Analytics 4 (property <code>G-5VKBP1QHV3</code>), added to each page
-            as it leaves Cloudflare's network, to count visits and see which pages are read. It
-            sets first-party cookies (<code>_ga</code> and <code>_ga_&lt;ID&gt;</code>) that hold
-            a random identifier, and it records your approximate location, device and browser
-            type, the page that referred you and the pages you view. We do not use it to
-            identify you and we do not sell this data. You can block these cookies in your
-            browser settings or use Google's opt-out add-on at{' '}
-            <a href="https://tools.google.com/dlpage/gaoptout" className="text-amber-800 underline underline-offset-4">https://tools.google.com/dlpage/gaoptout</a>.
+            We use Google Analytics 4 (property <code>G-5VKBP1QHV3</code>) to count visits and see
+            which pages are read. It runs through Cloudflare Zaraz: your browser sends the visit to
+            this site's own address, and Cloudflare passes it to Google. That includes your IP
+            address, approximate location, device and browser type, the page that referred you and
+            the pages you view. First-party cookies whose names start with <code>cfz_</code> and{' '}
+            <code>cfzs_</code> hold a random identifier. We do not use it to identify you and we do
+            not sell this data. In the European Economic Area, the United Kingdom and Switzerland it
+            stays off unless you choose "Allow analytics". Anywhere, "Analytics Choice" in the site
+            footer turns it off or on; your answer is kept for 180 days in a cookie
+            named <code>ka_analytics</code>.
+          </p>
+          <p>
+            We also use Cloudflare Web Analytics, which measures page views and loading speed
+            without cookies.
           </p>
 
           <h2 className="text-lg font-serif-title font-bold text-stone-900 mt-6">Your Choices</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li>Use "Export All Data" (in the site footer) at any time to download everything you've entered as a single JSON file, and "Restore Backup" to load that file into a browser. The file is read on your device and is not uploaded.</li>
             <li>Clear your browser's site data for this domain to delete your local copy entirely.</li>
-            <li>Block Google Analytics cookies in your browser settings or with Google's opt-out add-on.</li>
+            <li>Turn Google Analytics off or on for this browser with "Analytics Choice", in the site footer.</li>
             <li>Email admin@oakandmain.dev with any privacy question or request.</li>
           </ul>
 
