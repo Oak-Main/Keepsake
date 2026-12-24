@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Shield, MapPin, Plus } from 'lucide-react';
-import { FamilyMember, INITIAL_FAMILY_MEMBERS } from '../data/keepsakeData';
-import { usePersistedState } from '../hooks/usePersistedState';
+import type { FamilyMember } from '../data/keepsakeData';
+import { useVaultCollection } from '../hooks/useVault';
+import { isSample } from '../utils/vaultRecords';
 import { RecommendedResources } from './RecommendedResources';
 
 export const FamilyHeritage: React.FC = () => {
-  const [familyMembers, setFamilyMembers] = usePersistedState<FamilyMember[]>('keepsake_family_members', INITIAL_FAMILY_MEMBERS);
+  const [familyMembers, setFamilyMembers] = useVaultCollection('familyMembers');
+  const showsSamples = familyMembers.some(m => isSample('familyMembers', m.id));
   const [selectedGen, setSelectedGen] = useState<string>('All');
   const [showAddMember, setShowAddMember] = useState<boolean>(false);
 
@@ -32,7 +34,7 @@ export const FamilyHeritage: React.FC = () => {
       keyMemoriesCount: 1
     };
 
-    setFamilyMembers([...familyMembers, newMem]);
+    setFamilyMembers(current => [...current, newMem]);
     setName('');
     setRelation('');
     setBirthYear('');
@@ -55,16 +57,18 @@ export const FamilyHeritage: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-serif-title font-bold text-amber-100">
-            The Harrison & Sterling Heritage Tree
+            {showsSamples ? 'The Harrison & Sterling Heritage Tree' : 'Your Family Heritage Tree'}
           </h2>
 
           <p className="text-amber-200/80 font-garamond text-lg leading-relaxed">
             "A family is a tree of living history—deep roots grounded in wisdom, strong branches reaching into every tomorrow."
           </p>
 
-          <p className="text-xs text-amber-300/70 italic">
-            The Harrison & Sterling family shown below is a sample to illustrate the feature — add your own family members to replace it.
-          </p>
+          {showsSamples && (
+            <p className="text-xs text-amber-300/70 italic">
+              The Harrison & Sterling family shown below is a sample to illustrate the feature. "Clear samples" removes it and keeps the people you add.
+            </p>
+          )}
 
           <div className="pt-2 flex flex-wrap gap-2" role="group" aria-label="Filter by generation">
             {['All', 'Ancestors', 'Grandparents', 'Parents', 'Current Gen'].map(g => (

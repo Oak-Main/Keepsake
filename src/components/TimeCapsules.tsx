@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { Clock, Lock, Unlock, Plus } from 'lucide-react';
-import { TimeCapsule, TIME_CAPSULES } from '../data/keepsakeData';
-import { usePersistedState } from '../hooks/usePersistedState';
+import type { TimeCapsule } from '../data/keepsakeData';
+import { useVaultCollection } from '../hooks/useVault';
+import { toLocalISODate } from '../utils/almanac';
+import { isSample } from '../utils/vaultRecords';
 import { RecommendedResources } from './RecommendedResources';
 
 export const TimeCapsules: React.FC = () => {
-  const [capsules, setCapsules] = usePersistedState<TimeCapsule[]>('keepsake_time_capsules', TIME_CAPSULES);
+  const [capsules, setCapsules] = useVaultCollection('timeCapsules');
+  const showsSamples = capsules.some(c => isSample('timeCapsules', c.id));
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
 
   const [title, setTitle] = useState('');
@@ -20,7 +23,7 @@ export const TimeCapsules: React.FC = () => {
     const newCapsule: TimeCapsule = {
       id: `tc-${Date.now()}`,
       title,
-      createdDate: new Date().toISOString().split('T')[0],
+      createdDate: toLocalISODate(new Date()),
       unlockDate,
       isUnlocked: false,
       contributor: contributor || 'Family Legacy Keepers',
@@ -28,7 +31,7 @@ export const TimeCapsules: React.FC = () => {
       sealedSecretCount: 5
     };
 
-    setCapsules([newCapsule, ...capsules]);
+    setCapsules(current => [newCapsule, ...current]);
     setTitle('');
     setUnlockDate('');
     setContributor('');
@@ -49,9 +52,11 @@ export const TimeCapsules: React.FC = () => {
           <p className="text-sm text-stone-600 font-garamond italic">
             Sealed milestone vaults, letters to future generations, and secret archives
           </p>
-          <p className="text-xs text-stone-500 italic mt-1">
-            The capsules below are samples to illustrate the feature — seal your own to replace them.
-          </p>
+          {showsSamples && (
+            <p className="text-xs text-stone-500 italic mt-1">
+              Some capsules below are samples to illustrate the feature. "Clear samples" removes them and keeps your own.
+            </p>
+          )}
         </div>
 
         <button

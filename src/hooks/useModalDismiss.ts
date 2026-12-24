@@ -6,12 +6,18 @@ import { useEffect, useRef } from 'react';
 // element for click-outside-to-close.
 export function useModalDismiss<T extends HTMLElement>(isOpen: boolean, onClose: () => void) {
   const containerRef = useRef<T>(null);
+  // Kept in a ref so a new onClose on re-render doesn't pull focus back to the
+  // first control while someone is using the dialog.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', handleKey);
 
@@ -21,7 +27,7 @@ export function useModalDismiss<T extends HTMLElement>(isOpen: boolean, onClose:
     focusable?.focus();
 
     return () => document.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return containerRef;
 }

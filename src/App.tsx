@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Header } from './components/Header';
 import { DailyAlmanac } from './components/DailyAlmanac';
@@ -12,54 +12,32 @@ import { MemoryDetailModal } from './components/MemoryDetailModal';
 import { NotFound } from './components/NotFound';
 import { PrivacyPolicy } from './components/legal/PrivacyPolicy';
 import { TermsOfService } from './components/legal/TermsOfService';
-import { INITIAL_MEMORIES, MemoryItem } from './data/keepsakeData';
-import { usePersistedState } from './hooks/usePersistedState';
+import { RestoreBackup } from './components/RestoreBackup';
+import { VaultNotices } from './components/VaultNotices';
+import type { MemoryItem, MemoryNote } from './data/keepsakeData';
+import { useVaultCollection } from './hooks/useVault';
+import { downloadBackup } from './utils/backupFile';
 import { Globe, ShieldCheck, Download } from 'lucide-react';
 
-const MEMORIES_KEY = 'keepsake_memories';
-
 export function App() {
-  const [isFirstVisit] = useState(() => localStorage.getItem(MEMORIES_KEY) === null);
-  const [memories, setMemories] = usePersistedState<MemoryItem[]>(MEMORIES_KEY, INITIAL_MEMORIES);
+  const [memories, setMemories] = useVaultCollection('memories');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
-  const [selectedMemory, setSelectedMemory] = useState<MemoryItem | null>(null);
-  const [showSampleBanner, setShowSampleBanner] = useState<boolean>(isFirstVisit);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedMemory = memories.find(m => m.id === selectedId) ?? null;
 
   useEffect(() => {
     document.title = 'Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar';
   }, []);
 
-  const handleAddMemory = (newMem: MemoryItem) => {
-    setMemories([newMem, ...memories]);
+  const handleAddMemory = (newMem: MemoryItem) => setMemories(current => [newMem, ...current]);
+
+  const handleAddNote = (id: string, note: MemoryNote) => {
+    setMemories(current => current.map(m => m.id === id ? { ...m, notes: [...(m.notes ?? []), note] } : m));
   };
 
   const handleToggleFavorite = (id: string) => {
-    setMemories(memories.map(m => m.id === id ? { ...m, isFavorite: !m.isFavorite } : m));
-  };
-
-  const handleClearSamples = () => {
-    setMemories([]);
-    setShowSampleBanner(false);
-  };
-
-  const handleExportAllData = () => {
-    const payload = {
-      memories: JSON.parse(localStorage.getItem('keepsake_memories') || '[]'),
-      familyMembers: JSON.parse(localStorage.getItem('keepsake_family_members') || '[]'),
-      calendarEvents: JSON.parse(localStorage.getItem('keepsake_calendar_events') || '[]'),
-      timeCapsules: JSON.parse(localStorage.getItem('keepsake_time_capsules') || '[]'),
-      exportedAt: new Date().toISOString(),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `keepsake-almanac-backup-${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    setMemories(current => current.map(m => m.id === id ? { ...m, isFavorite: !m.isFavorite } : m));
   };
 
   return (
@@ -82,16 +60,7 @@ export function App() {
       {/* Main Content Area */}
       <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen lg:min-h-0">
 
-        {showSampleBanner && (
-          <div className="mb-6 bg-blue-50 border border-blue-200 text-blue-900 text-sm rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 no-print">
-            <span>
-              You're viewing sample memories that show how Keepsake Almanac works. Add your own below — your entries won't be mixed with these samples.
-            </span>
-            <button onClick={handleClearSamples} className="underline font-medium whitespace-nowrap py-1 sm:py-0">
-              Clear samples
-            </button>
-          </div>
-        )}
+        <VaultNotices />
 
         <Routes>
           <Route path="/" element={<Navigate to="/almanac" replace />} />
@@ -101,7 +70,7 @@ export function App() {
             element={
               <DailyAlmanac
                 memories={memories}
-                onSelectMemory={(m) => setSelectedMemory(m)}
+                onSelectMemory={(m) => setSelectedId(m.id)}
                 onOpenAddModal={() => setIsAddModalOpen(true)}
               />
             }
@@ -112,7 +81,7 @@ export function App() {
             element={
               <MilestoneVault
                 memories={memories}
-                onSelectMemory={(m) => setSelectedMemory(m)}
+                onSelectMemory={(m) => setSelectedId(m.id)}
                 onToggleFavorite={handleToggleFavorite}
                 onOpenAddModal={() => setIsAddModalOpen(true)}
                 searchQuery={searchQuery}
@@ -161,13 +130,16 @@ export function App() {
               </span>
             </div>
 
-            <button
-              onClick={handleExportAllData}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-amber-900/60 hover:bg-amber-900 text-amber-100 text-xs font-medium rounded-lg transition border border-amber-800/60"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export All Data</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={downloadBackup}
+                className="flex items-center space-x-2 px-3.5 py-2 bg-amber-900/60 hover:bg-amber-900 text-amber-100 text-xs font-medium rounded-lg transition border border-amber-800/60"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Export All Data</span>
+              </button>
+              <RestoreBackup />
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-amber-900/60 text-xs">
@@ -191,9 +163,11 @@ export function App() {
       />
 
       <MemoryDetailModal
+        key={selectedId ?? 'none'}
         memory={selectedMemory}
-        onClose={() => setSelectedMemory(null)}
+        onClose={() => setSelectedId(null)}
         onToggleFavorite={handleToggleFavorite}
+        onAddNote={handleAddNote}
       />
 
     </div>

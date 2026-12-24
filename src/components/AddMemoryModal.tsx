@@ -3,11 +3,12 @@ import confetti from 'canvas-confetti';
 import { X, Sparkles } from 'lucide-react';
 import { MemoryItem } from '../data/keepsakeData';
 import { useModalDismiss } from '../hooks/useModalDismiss';
+import { toLocalISODate } from '../utils/almanac';
 
 interface AddMemoryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddMemory: (memory: MemoryItem) => void;
+  onAddMemory: (memory: MemoryItem) => boolean; // whether it was saved
 }
 
 export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
@@ -16,7 +17,10 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
   onAddMemory
 }) => {
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  // null until the visitor picks a date, so a page left open overnight still
+  // offers today's date.
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const date = pickedDate ?? toLocalISODate(new Date());
   const [category, setCategory] = useState<MemoryItem['category']>('Milestone');
   const [author, setAuthor] = useState('');
   const [generation, setGeneration] = useState('Current Gen');
@@ -48,17 +52,17 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
       isFavorite: false
     };
 
-    onAddMemory(newMem);
+    const saved = onAddMemory(newMem);
 
-    // Best-effort: also record to the edge vault. Local save above is the
-    // primary, always-succeeding path, so a network failure here is silent.
-    fetch('/api/submit-memory', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newMem),
-    }).catch(() => {});
+    // A second memory starts from an empty form.
+    setTitle('');
+    setPickedDate(null);
+    setLocation('');
+    setFullStory('');
+    setTags('Family, Milestone');
+    setImageUrl('');
 
-    confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 }, colors: ['#92400e', '#d4a373', '#fbbf24'] });
+    if (saved) confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 }, colors: ['#92400e', '#d4a373', '#fbbf24'] });
 
     onClose();
   };
@@ -121,7 +125,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
                 type="date"
                 required
                 value={date}
-                onChange={e => setDate(e.target.value)}
+                onChange={e => setPickedDate(e.target.value)}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm"
               />
             </div>

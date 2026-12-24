@@ -11,18 +11,18 @@ const KEEPSAKE_FAQS = [
   {
     question: 'Does Keepsake Almanac require an account or sell family data?',
     answer:
-      'No. Keepsake Almanac requires no account or email address, and Oak and Main Developers LLC does not sell personal information or use it for cross-context behavioral advertising. New memory submissions are validated via /api/submit-memory with no server-side KV storage bound by default, keeping your browser copy primary.',
+      'No. Keepsake Almanac requires no account or email address, and Oak and Main Developers LLC does not sell personal information or use it for cross-context behavioral advertising. The memories you write are saved only in your browser and are not sent to our servers.',
   },
   {
     question:
       'How do I back up my Keepsake Almanac entries so they are not lost if browser data is cleared?',
     answer:
-      'Click Export All Data in the site footer to download a timestamped JSON backup containing your memories, family members, calendar events, and time capsules, and use Print & Export to save a PDF or physical print copy. Store backups across multiple devices or drives so clearing browser site data never erases your family archive.',
+      'Click Export All Data in the site footer to download a timestamped JSON backup containing your memories, family members, calendar events, and time capsules, and use Print & Export to save a PDF or physical print copy. Restore Backup, beside it, loads that file into any browser without replacing the entries already there. Store backups across multiple devices or drives, because clearing site data erases your entries and some browsers, including Safari, can remove them after about a week of use without a visit.',
   },
   {
     question: 'What does Keepsake Almanac calculate automatically on the Daily Almanac page?',
     answer:
-      "The Daily Almanac computes each day's astronomical sunrise time, sunset time, lunar phase illumination percentage, meteorological season, and traditional country weather lore directly in the browser using suncalc, paired with any family milestones matching that calendar month and day.",
+      "The Daily Almanac computes the current lunar phase and its illumination percentage directly in the browser using suncalc, and shows the Northern Hemisphere season and a traditional weather saying.",
   },
 ] as const;
 
@@ -36,7 +36,7 @@ export const AeoAlmanacReference: React.FC = () => {
             <span>Keepsake Almanac Reference &amp; Preservation Guide</span>
           </span>
           <span className="font-medium text-stone-600">
-            Last updated: 2026-12-14 · Verified local-first architecture and archival comparison
+            Last updated: 2026-12-24 · Backup restore added; sunrise times and the server copy removed
           </span>
         </div>
 
@@ -221,9 +221,8 @@ export const AeoAlmanacReference: React.FC = () => {
             posting private family moments to social media.
           </li>
           <li>
-            <strong>Use KeepsakeAlmanac.com if</strong> you want a daily almanac showing real astronomical sunrise,
-            sunset, lunar phase, seasonal lore, and On This Day family milestones alongside a print-ready heirloom
-            album view.
+            <strong>Use KeepsakeAlmanac.com if</strong> you want a daily almanac showing the lunar phase, season, and
+            weather lore alongside a print-ready heirloom album view.
           </li>
           <li>
             <strong>Maintain redundant encrypted offline backups or archival prints if</strong> you are preserving
