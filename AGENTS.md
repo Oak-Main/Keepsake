@@ -53,7 +53,8 @@ Before merging any PR:
 - **Family Memory Privacy & Form Safety:**
   - Entries stay in the browser: never send what a visitor writes to a server (the `/api/submit-memory` copy was removed 2026-12-24 on the operator's decision). Preserve `localStorage` persistence, the existing storage keys and record shapes, one-click JSON export, backup restore, and zero third-party data resale.
   - Never show invented content (recordings, comments, counts) on a visitor's own entries.
+  - Capsule messages stay hidden until their date, and yearly dates repeat (February 29 falls on February 28 in other years).
   - Show no sunrise, sunset or other place-dependent time unless the visitor chose the place and it is named beside the time.
   - **ZERO WebMCP attributes** (`toolname`, `tooldescription`, `toolparamdescription`, and strictly never `toolautosubmit`) on any personal memory submission, family vault, heirloom calendar, family tree, time capsule, comment, or email form.
-  - Keep all public claims synchronized with `/privacy/` (browser-local persistence is not end-to-end encrypted; Google Analytics 4 property `G-5VKBP1QHV3` is injected at Cloudflare's edge and disclosed in the Privacy Policy).
+  - Keep all public claims synchronized with `/privacy/` (browser-local persistence is not end-to-end encrypted; Google Analytics 4 property `G-5VKBP1QHV3` runs in Cloudflare Zaraz on the zone, not in this repository, and is disclosed in the Privacy Policy). Two Zaraz blocking triggers keep it off for anyone who said no and, in Europe and the UK, for anyone who has not said yes; `public/analytics-choice.js` asks and must list the same countries.
 - **Canonical Contract Reference:** See `.agent/rules/aeo-contract.md` for the full fleet contract.

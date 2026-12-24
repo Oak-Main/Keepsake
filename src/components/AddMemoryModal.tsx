@@ -1,33 +1,39 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { X, Sparkles } from 'lucide-react';
-import { MemoryItem } from '../data/keepsakeData';
+import type { MemoryItem } from '../data/keepsakeData';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { toLocalISODate } from '../utils/almanac';
 
 interface AddMemoryModalProps {
   isOpen: boolean;
+  editing: MemoryItem | null; // the memory to change, or null for a new one
   onClose: () => void;
-  onAddMemory: (memory: MemoryItem) => boolean; // whether it was saved
+  onSaveMemory: (memory: MemoryItem) => boolean; // whether it was saved
+}
+
+function summarize(story: string): string {
+  return story.length > 120 ? `${story.slice(0, 120)}...` : story;
 }
 
 export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
   isOpen,
+  editing,
   onClose,
-  onAddMemory
+  onSaveMemory
 }) => {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(editing?.title ?? '');
   // null until the visitor picks a date, so a page left open overnight still
   // offers today's date.
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(editing?.date ?? null);
   const date = pickedDate ?? toLocalISODate(new Date());
-  const [category, setCategory] = useState<MemoryItem['category']>('Milestone');
-  const [author, setAuthor] = useState('');
-  const [generation, setGeneration] = useState('Current Gen');
-  const [location, setLocation] = useState('');
-  const [fullStory, setFullStory] = useState('');
-  const [tags, setTags] = useState('Family, Milestone');
-  const [imageUrl, setImageUrl] = useState('');
+  const [category, setCategory] = useState<MemoryItem['category']>(editing?.category ?? 'Milestone');
+  const [author, setAuthor] = useState(editing?.author ?? '');
+  const [generation, setGeneration] = useState(editing?.generation ?? 'Current Gen');
+  const [location, setLocation] = useState(editing?.location ?? '');
+  const [fullStory, setFullStory] = useState(editing?.fullStory ?? '');
+  const [tags, setTags] = useState(editing ? editing.tags.join(', ') : 'Family, Milestone');
+  const [imageUrl, setImageUrl] = useState(editing?.imageUrl ?? '');
 
   const dialogRef = useModalDismiss<HTMLDivElement>(isOpen, onClose);
 
@@ -37,22 +43,21 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
     e.preventDefault();
     if (!title || !fullStory || !author) return;
 
-    const newMem: MemoryItem = {
-      id: `mem-${Date.now()}`,
+    const memory: MemoryItem = {
+      ...(editing ?? { id: `mem-${Date.now()}`, isFavorite: false }),
       title,
       date,
       category,
       author,
       generation,
       location,
-      summary: fullStory.slice(0, 120) + '...',
+      summary: editing && editing.fullStory === fullStory ? editing.summary : summarize(fullStory),
       fullStory,
       tags: tags.split(',').map(t => t.trim()).filter(Boolean),
-      imageUrl: imageUrl || undefined,
-      isFavorite: false
+      imageUrl: imageUrl || undefined
     };
 
-    const saved = onAddMemory(newMem);
+    const saved = onSaveMemory(memory);
 
     // A second memory starts from an empty form.
     setTitle('');
@@ -62,7 +67,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
     setTags('Family, Milestone');
     setImageUrl('');
 
-    if (saved) confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 }, colors: ['#92400e', '#d4a373', '#fbbf24'] });
+    if (saved && !editing) confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 }, colors: ['#92400e', '#d4a373', '#fbbf24'] });
 
     onClose();
   };
@@ -78,7 +83,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
         <div className="p-6 bg-gradient-to-r from-amber-900 via-amber-950 to-stone-900 text-amber-100 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-amber-300" aria-hidden="true" />
-            <h3 id="add-memory-title" className="text-xl font-serif-title font-bold">Record a Keepsake Memory</h3>
+            <h3 id="add-memory-title" className="text-xl font-serif-title font-bold">{editing ? 'Edit This Memory' : 'Record a Keepsake Memory'}</h3>
           </div>
           <button onClick={onClose} aria-label="Close dialog" className="p-1 hover:bg-amber-800/60 rounded-lg text-amber-200 transition">
             <X className="w-5 h-5" aria-hidden="true" />
@@ -106,7 +111,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
               <select
                 id="mem-category"
                 value={category}
-                onChange={e => setCategory(e.target.value as any)}
+                onChange={e => setCategory(e.target.value as MemoryItem['category'])}
                 className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm"
               >
                 <option value="Milestone">Milestone</option>
@@ -228,7 +233,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
               type="submit"
               className="px-5 py-2 bg-amber-900 hover:bg-amber-950 text-amber-100 text-xs font-medium rounded-lg shadow-sm transition"
             >
-              Save Memory to Vault
+              {editing ? 'Save Changes' : 'Save Memory to Vault'}
             </button>
           </div>
 

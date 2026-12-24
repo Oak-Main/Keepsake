@@ -22,13 +22,12 @@ export const MilestoneVault: React.FC<MilestoneVaultProps> = ({
 
   const categories = ['All', 'Milestone', 'Heirloom Recipe', 'Wisdom', 'Tradition', 'Achievement', 'Letter'];
 
+  const query = searchQuery.trim().toLowerCase();
   const filteredMemories = memories.filter(mem => {
     const matchesCategory = selectedCategory === 'All' || mem.category === selectedCategory;
-    const matchesSearch = !searchQuery ||
-      mem.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      mem.fullStory.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      mem.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      mem.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = !query ||
+      [mem.title, mem.fullStory, mem.author, mem.date, mem.location ?? '', ...mem.tags]
+        .some(text => text.toLowerCase().includes(query));
     return matchesCategory && matchesSearch;
   });
 

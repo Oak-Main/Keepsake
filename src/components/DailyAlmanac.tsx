@@ -1,8 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Calendar, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight } from 'lucide-react';
-import { SAMPLE_ON_THIS_DAY_EVENTS, MemoryItem } from '../data/keepsakeData';
-import { buildTodayAlmanac, toMonthDay } from '../utils/almanac';
-import { isSample } from '../utils/vaultRecords';
+import type { MemoryItem } from '../data/keepsakeData';
+import { useToday } from '../hooks/useToday';
+import { useVaultCollection } from '../hooks/useVault';
+import { buildTodayAlmanac } from '../utils/almanac';
+import { onThisDay } from '../utils/onThisDay';
 import { AeoAlmanacReference } from './AeoAlmanacReference';
 
 interface DailyAlmanacProps {
@@ -18,13 +21,11 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
 }) => {
   const featuredMemory = memories.find(m => m.isFavorite) || memories[0];
 
-  const today = useMemo(() => new Date(), []);
-  const showsSamples = memories.some(m => isSample('memories', m.id));
-  const todaysEvents = useMemo(
-    () => showsSamples ? SAMPLE_ON_THIS_DAY_EVENTS.filter(e => e.monthDay === toMonthDay(today)) : [],
-    [today, showsSamples]
-  );
-  const almanac = useMemo(() => buildTodayAlmanac(today, todaysEvents), [today, todaysEvents]);
+  const today = useToday();
+  const [events] = useVaultCollection('calendarEvents');
+  const [capsules] = useVaultCollection('timeCapsules');
+  const todaysEntries = onThisDay(today, memories, events, capsules);
+  const almanac = useMemo(() => buildTodayAlmanac(new Date(`${today}T12:00:00`)), [today]);
 
   const heritagePrompts = [
     "What was the first dish your grandmother taught you to bake?",
@@ -32,6 +33,8 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
     "What is the oldest piece of advice passed down from Great-Grandfather Arthur?",
     "Which song played at your parents' wedding ceremony?"
   ];
+  // Picked once, so the question stays put while the page is open.
+  const [promptIndex] = useState(() => Math.floor(Math.random() * heritagePrompts.length));
 
   return (
     <article id="keepsake-almanac-home" className="space-y-8 animate-fade-in">
@@ -40,7 +43,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-amber-950 to-stone-900 text-amber-50 p-6 sm:p-10 shadow-xl border border-amber-800/40">
         <div className="absolute -right-10 -bottom-10 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute right-12 top-8 text-amber-500/10 text-9xl font-serif-title pointer-events-none font-bold">
-          {today.getFullYear()}
+          {today.slice(0, 4)}
         </div>
 
         <div className="relative z-10 max-w-3xl space-y-4">
@@ -97,11 +100,11 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
             </button>
           </div>
 
-          {almanac.onThisDayEvents.length > 0 ? (
+          {todaysEntries.length > 0 ? (
             <div className="space-y-4">
-              {almanac.onThisDayEvents.map((evt, idx) => (
+              {todaysEntries.map((evt) => (
                 <div
-                  key={idx}
+                  key={evt.key}
                   className="group p-4 rounded-xl bg-amber-50/50 hover:bg-amber-100/60 border border-amber-200/50 transition flex items-start space-x-4"
                 >
                   <div className="px-3 py-1 bg-amber-900 text-amber-100 font-serif-title font-bold text-sm rounded-md shadow-xs">
@@ -114,6 +117,19 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
                     <p className="text-stone-800 font-garamond text-base leading-snug">
                       {evt.text}
                     </p>
+                    {evt.memory && (
+                      <button
+                        onClick={() => evt.memory && onSelectMemory(evt.memory)}
+                        className="text-xs font-semibold text-amber-800 hover:underline py-1"
+                      >
+                        Read Story →
+                      </button>
+                    )}
+                    {evt.path && (
+                      <Link to={evt.path} className="inline-block text-xs font-semibold text-amber-800 hover:underline py-1">
+                        {evt.path === '/capsules' ? 'Open Time Capsules →' : 'See Calendar →'}
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}
@@ -157,7 +173,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
               <span>Today's Legacy Prompt</span>
             </div>
             <p className="text-stone-800 font-garamond text-base italic">
-              "{heritagePrompts[Math.floor(Math.random() * heritagePrompts.length)]}"
+              "{heritagePrompts[promptIndex]}"
             </p>
             <button
               onClick={onOpenAddModal}

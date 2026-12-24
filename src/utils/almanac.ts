@@ -54,18 +54,7 @@ export function toLocalISODate(date: Date): string {
   return `${String(date.getFullYear()).padStart(4, '0')}-${toMonthDay(date)}`;
 }
 
-export function isSameCalendarDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-export function buildTodayAlmanac(
-  date: Date,
-  onThisDayEvents: AlmanacDay['onThisDayEvents'] = []
-): AlmanacDay {
+export function buildTodayAlmanac(date: Date): AlmanacDay {
   const lunar = getLunarPhase(date);
   return {
     dateString: date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
@@ -77,6 +66,5 @@ export function buildTodayAlmanac(
       text: 'The stories we tell our children become the foundation stones upon which they build their tomorrows.',
       author: 'Eleanor Vance, 1948',
     },
-    onThisDayEvents,
   };
 }

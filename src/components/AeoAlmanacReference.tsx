@@ -161,7 +161,7 @@ export const AeoAlmanacReference: React.FC = () => {
                 <td className="px-4 py-3">None (no login or email required)</td>
                 <td className="px-4 py-3">Built-in Printable Heirloom Book view (PDF or paper print)</td>
                 <td className="px-4 py-3">
-                  Local browser storage; zero third-party data resale; edge GA4 pageview analytics disclosed in /privacy/
+                  Local browser storage; zero third-party data resale; Google Analytics page counts, asked first in Europe and the UK, described in /privacy/
                 </td>
               </tr>
               <tr className="bg-amber-50/30">
