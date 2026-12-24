@@ -51,7 +51,9 @@ Before merging any PR:
 ## Master AEO Contract Addendum — Keepsake Almanac (`keepsakealmanac.com`)
 - **Portfolio Layout Freeze:** Preserve the existing warm-parchment design system, amber/stone palette, typography (`Playfair Display`, `Cormorant Garamond`, `Inter`), navigation shell, and card grids without visual redesigns.
 - **Family Memory Privacy & Form Safety:**
-  - Preserve `functions/api/submit-memory.ts`, browser-local `localStorage` persistence, one-click JSON export, and zero third-party data resale.
+  - Entries stay in the browser: never send what a visitor writes to a server (the `/api/submit-memory` copy was removed 2026-12-24 on the operator's decision). Preserve `localStorage` persistence, the existing storage keys and record shapes, one-click JSON export, backup restore, and zero third-party data resale.
+  - Never show invented content (recordings, comments, counts) on a visitor's own entries.
+  - Show no sunrise, sunset or other place-dependent time unless the visitor chose the place and it is named beside the time.
   - **ZERO WebMCP attributes** (`toolname`, `tooldescription`, `toolparamdescription`, and strictly never `toolautosubmit`) on any personal memory submission, family vault, heirloom calendar, family tree, time capsule, comment, or email form.
   - Keep all public claims synchronized with `/privacy/` (browser-local persistence is not end-to-end encrypted; Google Analytics 4 property `G-5VKBP1QHV3` is injected at Cloudflare's edge and disclosed in the Privacy Policy).
 - **Canonical Contract Reference:** See `.agent/rules/aeo-contract.md` for the full fleet contract.

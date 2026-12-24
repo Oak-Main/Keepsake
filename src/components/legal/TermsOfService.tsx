@@ -36,8 +36,7 @@ export const TermsOfService: React.FC = () => {
           <p>
             Keepsake Almanac is a free, no-account browser tool for recording family
             milestones, heirloom stories, calendar events, and time capsules. Content you
-            enter is saved to your own browser's local storage; a copy of each new memory is
-            sent to our server and discarded — see our <a href="/privacy/" className="text-amber-800 underline underline-offset-4">Privacy Policy</a> for
+            enter is saved to your own browser's local storage and is not sent to us. See our <a href="/privacy/" className="text-amber-800 underline underline-offset-4">Privacy Policy</a> for
             exactly how that works.
           </p>
 
@@ -46,7 +45,7 @@ export const TermsOfService: React.FC = () => {
             You retain all rights to the stories, names, photos, and other content you enter
             ("Your Content"). You are solely responsible for Your Content and for having the
             right to share any information about other people (living or deceased) that you
-            include in it. Because most of Your Content lives in your own browser's local
+            include in it. Because Your Content lives in your own browser's local
             storage, you are also responsible for backing it up — use the "Export All Data"
             feature regularly, since clearing your browser's site data will permanently erase
             anything not otherwise backed up.

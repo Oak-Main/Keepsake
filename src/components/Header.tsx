@@ -38,8 +38,6 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <span className="text-amber-300/40">•</span>
             <span>{almanac.seasonName}</span>
-            <span className="text-amber-300/40">•</span>
-            <span>Sunrise {almanac.sunInfo.sunrise} | Sunset {almanac.sunInfo.sunset}</span>
           </div>
           <div className="flex items-center space-x-2 text-amber-300/80 italic">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />

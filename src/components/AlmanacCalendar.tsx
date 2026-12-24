@@ -1,58 +1,15 @@
 import React, { useState } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Gift, Bell } from 'lucide-react';
-import { usePersistedState } from '../hooks/usePersistedState';
+import type { CalendarEvent } from '../data/keepsakeData';
+import { useVaultCollection } from '../hooks/useVault';
 import { isSameCalendarDay } from '../utils/almanac';
-
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  date: string; // YYYY-MM-DD
-  type: 'Birthday' | 'Anniversary' | 'Tradition' | 'Memorial' | 'Harvest';
-  personOrGroup: string;
-  notes: string;
-}
-
-export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
-  {
-    id: "evt-1",
-    title: "Grandmother Rose's 102nd Birth Anniversary",
-    date: "2026-08-14",
-    type: "Birthday",
-    personOrGroup: "Rose Sterling Harrison",
-    notes: "Bake her favorite blackberry cardamom pie & share memories over dinner."
-  },
-  {
-    id: "evt-2",
-    title: "David & Clara 45th Sapphire Wedding Anniversary",
-    date: "2026-09-18",
-    type: "Anniversary",
-    personOrGroup: "David & Clara Harrison",
-    notes: "Family weekend trip to Emerald Bay Cottage."
-  },
-  {
-    id: "evt-3",
-    title: "Annual Autumn Harvest Lantern Walk",
-    date: "2026-10-18",
-    type: "Tradition",
-    personOrGroup: "Entire Family",
-    notes: "Craft parchment lanterns & gather at Pine Hill Orchard at dusk."
-  },
-  {
-    id: "evt-4",
-    title: "Great-Grandfather Arthur's Memorial Remembrance Day",
-    date: "2026-11-03",
-    type: "Memorial",
-    personOrGroup: "Arthur Sterling",
-    notes: "Light a memorial candle in the library & read his woodshop journal entry."
-  }
-];
 
 const today = new Date();
 
 export const AlmanacCalendar: React.FC = () => {
   const [viewYear, setViewYear] = useState<number>(today.getFullYear());
   const [currentMonthIndex, setCurrentMonthIndex] = useState<number>(today.getMonth());
-  const [events, setEvents] = usePersistedState<CalendarEvent[]>('keepsake_calendar_events', INITIAL_CALENDAR_EVENTS);
+  const [events, setEvents] = useVaultCollection('calendarEvents');
   const [showAddEvent, setShowAddEvent] = useState<boolean>(false);
 
   const [newEventTitle, setNewEventTitle] = useState('');
@@ -96,7 +53,7 @@ export const AlmanacCalendar: React.FC = () => {
       notes: newEventNotes
     };
 
-    setEvents([newEvt, ...events]);
+    setEvents(current => [newEvt, ...current]);
     setNewEventTitle('');
     setNewEventDate('');
     setNewEventNotes('');
@@ -291,6 +248,9 @@ export const AlmanacCalendar: React.FC = () => {
             </h3>
 
             <div className="space-y-3">
+              {events.length === 0 && (
+                <p className="text-sm text-amber-200/80 font-garamond italic">No dates yet. Add a birthday or anniversary to begin.</p>
+              )}
               {events.map((evt) => (
                 <div key={evt.id} className="p-3.5 rounded-xl bg-amber-900/40 border border-amber-700/40 space-y-1">
                   <div className="flex items-center justify-between text-xs text-amber-300 font-medium">

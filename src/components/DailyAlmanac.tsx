@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { Calendar, Sun, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight } from 'lucide-react';
+import { Calendar, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight } from 'lucide-react';
 import { SAMPLE_ON_THIS_DAY_EVENTS, MemoryItem } from '../data/keepsakeData';
 import { buildTodayAlmanac, toMonthDay } from '../utils/almanac';
+import { isSample } from '../utils/vaultRecords';
 import { AeoAlmanacReference } from './AeoAlmanacReference';
 
 interface DailyAlmanacProps {
@@ -18,9 +19,10 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
   const featuredMemory = memories.find(m => m.isFavorite) || memories[0];
 
   const today = useMemo(() => new Date(), []);
+  const showsSamples = memories.some(m => isSample('memories', m.id));
   const todaysEvents = useMemo(
-    () => SAMPLE_ON_THIS_DAY_EVENTS.filter(e => e.monthDay === toMonthDay(today)),
-    [today]
+    () => showsSamples ? SAMPLE_ON_THIS_DAY_EVENTS.filter(e => e.monthDay === toMonthDay(today)) : [],
+    [today, showsSamples]
   );
   const almanac = useMemo(() => buildTodayAlmanac(today, todaysEvents), [today, todaysEvents]);
 
@@ -56,10 +58,6 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-amber-200">
-            <div className="flex items-center space-x-1.5 bg-stone-800/60 px-3 py-1.5 rounded-lg border border-amber-700/30">
-              <Sun className="w-4 h-4 text-amber-400" />
-              <span>Sunrise {almanac.sunInfo.sunrise}</span>
-            </div>
             <div className="flex items-center space-x-1.5 bg-stone-800/60 px-3 py-1.5 rounded-lg border border-amber-700/30">
               <Moon className="w-4 h-4 text-amber-300" />
               <span>{almanac.lunarPhase}</span>
@@ -148,7 +146,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
               "{almanac.weatherLore}"
             </p>
             <p className="text-xs text-amber-300/70">
-              Passed down in the 1930 Farmers' Almanac notebook.
+              A traditional weather saying.
             </p>
           </div>
 
@@ -226,7 +224,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
                   onClick={() => onSelectMemory(featuredMemory)}
                   className="px-4 py-2 bg-amber-800 hover:bg-amber-900 text-amber-50 font-medium text-xs rounded-lg transition"
                 >
-                  View Full Memory & Comments
+                  View Full Memory & Notes
                 </button>
               </div>
             </div>

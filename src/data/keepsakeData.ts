@@ -1,3 +1,9 @@
+export interface MemoryNote {
+  author: string;
+  text: string;
+  date: string;
+}
+
 export interface MemoryItem {
   id: string;
   title: string;
@@ -12,6 +18,7 @@ export interface MemoryItem {
   imageUrl?: string;
   audioUrl?: string;
   isFavorite?: boolean;
+  notes?: MemoryNote[];
 }
 
 export interface FamilyMember {
@@ -39,7 +46,6 @@ export interface AlmanacDay {
   seasonName: string; // "High Summer"
   lunarPhase: string; // "Waxing Gibbous (82% illuminated)"
   lunarIcon: string;
-  sunInfo: { sunrise: string; sunset: string };
   weatherLore: string;
   quote: { text: string; author: string };
   onThisDayEvents: OnThisDayEvent[];
@@ -217,5 +223,49 @@ export const TIME_CAPSULES: TimeCapsule[] = [
     contributor: "The Harrison Siblings",
     previewText: "Contains early digital photos on floppy disk, high school journal excerpts, polaroids, and the original 1998 family crest design sketch.",
     sealedSecretCount: 12
+  }
+];
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  type: 'Birthday' | 'Anniversary' | 'Tradition' | 'Memorial' | 'Harvest';
+  personOrGroup: string;
+  notes: string;
+}
+
+export const INITIAL_CALENDAR_EVENTS: CalendarEvent[] = [
+  {
+    id: "evt-1",
+    title: "Grandmother Rose's 102nd Birth Anniversary",
+    date: "2026-08-14",
+    type: "Birthday",
+    personOrGroup: "Rose Sterling Harrison",
+    notes: "Bake her favorite blackberry cardamom pie & share memories over dinner."
+  },
+  {
+    id: "evt-2",
+    title: "David & Clara 45th Sapphire Wedding Anniversary",
+    date: "2026-09-18",
+    type: "Anniversary",
+    personOrGroup: "David & Clara Harrison",
+    notes: "Family weekend trip to Emerald Bay Cottage."
+  },
+  {
+    id: "evt-3",
+    title: "Annual Autumn Harvest Lantern Walk",
+    date: "2026-10-18",
+    type: "Tradition",
+    personOrGroup: "Entire Family",
+    notes: "Craft parchment lanterns & gather at Pine Hill Orchard at dusk."
+  },
+  {
+    id: "evt-4",
+    title: "Great-Grandfather Arthur's Memorial Remembrance Day",
+    date: "2026-11-03",
+    type: "Memorial",
+    personOrGroup: "Arthur Sterling",
+    notes: "Light a memorial candle in the library & read his woodshop journal entry."
   }
 ];

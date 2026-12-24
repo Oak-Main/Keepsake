@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 
-const LAST_UPDATED = 'November 13, 2026';
+const LAST_UPDATED = 'December 24, 2026';
 
 // The live /privacy/ and /terms/ pages are served server-rendered by the
 // fleet-legal-pages worker (Oak-Main/fleet-proxy-workers). Keep this text in
@@ -55,16 +55,13 @@ export const PrivacyPolicy: React.FC = () => {
             <li>
               <strong>Locally, in your browser.</strong> Everything you add is saved to your
               browser's <code>localStorage</code> on the device you're using. This is the
-              primary copy. It is not automatically synced across devices or browsers, and it
-              is removed if you clear your browser's site data.
+              only copy. It is not automatically synced across devices or browsers, and it
+              is removed if you clear your browser's site data. Some browsers, including Safari,
+              can also remove it after about a week of use without a visit to this site.
             </li>
             <li>
-              <strong>Sent to our server, then discarded.</strong> When you save a new memory,
-              a copy (title, date, category, author, generation, place, story, tags and any
-              image link) is also sent to this site's <code>/api/submit-memory</code> endpoint.
-              No storage is connected to it today, so the copy is checked and discarded and
-              nothing is kept. If we ever connect storage, we will update this policy before
-              we do.
+              <strong>Not sent to us.</strong> The entries you write stay in your browser. We
+              don't receive or keep a copy.
             </li>
           </ul>
 
@@ -98,7 +95,7 @@ export const PrivacyPolicy: React.FC = () => {
 
           <h2 className="text-lg font-serif-title font-bold text-stone-900 mt-6">Your Choices</h2>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Use "Export All Data" (in the site footer) at any time to download everything you've entered as a single JSON file.</li>
+            <li>Use "Export All Data" (in the site footer) at any time to download everything you've entered as a single JSON file, and "Restore Backup" to load that file into a browser. The file is read on your device and is not uploaded.</li>
             <li>Clear your browser's site data for this domain to delete your local copy entirely.</li>
             <li>Block Google Analytics cookies in your browser settings or with Google's opt-out add-on.</li>
             <li>Email admin@oakandmain.dev with any privacy question or request.</li>
@@ -133,8 +130,8 @@ export const PrivacyPolicy: React.FC = () => {
 
           <h2 className="text-lg font-serif-title font-bold text-stone-900 mt-6">Changes to This Policy</h2>
           <p>
-            If how the Service handles data changes — for example, if we add accounts or start
-            keeping the copies sent to our server — we will update this page and the "Last
+            If how the Service handles data changes — for example, if we add accounts or store
+            entries on a server — we will update this page and the "Last
             updated" date above.
           </p>
 

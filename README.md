@@ -3,8 +3,8 @@
 Family Milestone Vault & Daily Heritage Calendar — keepsakealmanac.com
 
 A privacy-first, no-account browser app for recording family memories, heirloom
-recipes, calendar events, and time capsules. Content is saved locally in the
-browser first, with an optional server-side backup via Cloudflare KV.
+recipes, calendar events, and time capsules. Entries are saved only in the
+visitor's browser.
 
 Operated by Oak and Main Developers LLC.
 
@@ -13,7 +13,7 @@ Operated by Oak and Main Developers LLC.
 - React 19 + TypeScript, built with Vite
 - Tailwind CSS 4 (CSS-first config, no `tailwind.config.js`)
 - React Router for client-side routing
-- Cloudflare Pages for hosting, with one Pages Function (`functions/api/submit-memory.ts`)
+- Cloudflare Pages for hosting, with one Pages Function (`functions/_middleware.ts`)
 - `vite-plugin-pwa` for the installable/offline service worker
 
 ## Local development
@@ -22,6 +22,7 @@ Operated by Oak and Main Developers LLC.
 npm ci
 npm run dev       # start the dev server
 npm run lint      # oxlint
+npm test          # vault storage tests
 npm run build     # type-check + production build to dist/
 npm run preview   # serve the production build locally
 ```
@@ -30,19 +31,14 @@ npm run preview   # serve the production build locally
 
 Everything a user enters is saved to `localStorage` in their own browser —
 memories, family members, calendar events, and time capsules each persist
-under their own key (see `src/hooks/usePersistedState.ts`). There is no
+under their own key (see `src/utils/vaultStore.ts`). There is no
 account system.
 
-Saving a memory also POSTs to `/api/submit-memory`, a Cloudflare Pages
-Function that writes to a KV namespace **if one is bound** as `MEMORIES`.
-Without that binding the function still validates the request and returns
-success, so local storage is never affected either way — the KV write is a
-best-effort backup, not the primary datastore.
-
-To enable it: create a namespace (`wrangler kv namespace create MEMORIES`)
-and either bind it in the Cloudflare Pages dashboard under
-Settings → Functions, or uncomment and fill in the `[[kv_namespaces]]` block
-in `wrangler.toml`.
+Nothing a visitor writes is sent to a server. "Export All Data" downloads every
+entry as JSON and "Restore Backup" adds the entries from that file without
+replacing any. Do not rename the storage keys or restructure saved records:
+visitors' only copy lives under them. Stored text that cannot be fully read is
+copied to a `keepsake_unreadable_*` key before anything replaces it.
 
 ## Deployment
 
@@ -59,9 +55,10 @@ src/
   components/legal/ Privacy Policy & Terms of Service pages
   data/             Static sample data (fictional demo content, clearly
                      disclosed as such in the UI)
-  hooks/            usePersistedState, useModalDismiss
-  utils/almanac.ts  Date-driven season/moon-phase/sunrise-sunset calculations
-functions/api/      Cloudflare Pages Functions
+  hooks/            useVault, useModalDismiss
+  utils/almanac.ts  Date-driven season and moon-phase calculations
+  utils/vault*.ts   Reads, repairs, saves, exports and restores entries
+functions/          Cloudflare Pages middleware (Markdown mirrors, canonicals)
 public/             Static assets, robots.txt, sitemap.xml, manifest.json,
                      _headers, _redirects
 ```

@@ -24,8 +24,6 @@ const WEATHER_LORE = [
   'When smoke descends, good weather ends.',
 ];
 
-const DEFAULT_LOCATION = { lat: 45.5152, lon: -122.6784 }; // Portland, OR — replace with the operator's real reference location
-
 export function getSeasonName(date: Date): string {
   return SEASONS.find(([m]) => m === date.getMonth())?.[1] ?? 'Unknown Season';
 }
@@ -35,13 +33,6 @@ export function getLunarPhase(date: Date): { icon: string; label: string } {
   const idx = Math.round(illum.phase * 8) % 8;
   const pct = Math.round(illum.fraction * 100);
   return { icon: MOON_ICONS[idx], label: `${MOON_NAMES[idx]} (${pct}% Light)` };
-}
-
-export function getSunTimes(date: Date, lat = DEFAULT_LOCATION.lat, lon = DEFAULT_LOCATION.lon) {
-  const times = SunCalc.getTimes(date, lat, lon);
-  const fmt = (d: Date | null) =>
-    !d || isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  return { sunrise: fmt(times.sunrise), sunset: fmt(times.sunset) };
 }
 
 export function getWeatherLore(date: Date): string {
@@ -55,6 +46,12 @@ export function toMonthDay(date: Date): string {
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const dd = String(date.getDate()).padStart(2, '0');
   return `${mm}-${dd}`;
+}
+
+// The visitor's own calendar date. toISOString() gives the UTC date, which is
+// already tomorrow on a US evening.
+export function toLocalISODate(date: Date): string {
+  return `${String(date.getFullYear()).padStart(4, '0')}-${toMonthDay(date)}`;
 }
 
 export function isSameCalendarDay(a: Date, b: Date): boolean {
@@ -75,7 +72,6 @@ export function buildTodayAlmanac(
     seasonName: getSeasonName(date),
     lunarPhase: lunar.label,
     lunarIcon: lunar.icon,
-    sunInfo: getSunTimes(date),
     weatherLore: getWeatherLore(date),
     quote: {
       text: 'The stories we tell our children become the foundation stones upon which they build their tomorrows.',

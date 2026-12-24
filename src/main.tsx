@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
+import { ErrorScreen } from './components/ErrorScreen.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ErrorScreen>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ErrorScreen>
   </StrictMode>,
 )
