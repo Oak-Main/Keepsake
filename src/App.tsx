@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { Header } from './components/Header';
+import { PhoneNav } from './components/PhoneNav';
 import { DailyAlmanac } from './components/DailyAlmanac';
 import { MilestoneVault } from './components/MilestoneVault';
 import { AlmanacCalendar } from './components/AlmanacCalendar';
@@ -18,7 +19,9 @@ import type { MemoryItem, MemoryNote } from './data/keepsakeData';
 import { useVaultCollection } from './hooks/useVault';
 import { useStartLink } from './hooks/useStartLink';
 import { downloadBackup } from './utils/backupFile';
+import { pageTitle } from './utils/pageInfo';
 import { startedMemory } from './utils/startLinks';
+import type { StartedMemory } from './utils/startLinks';
 import { Globe, ShieldCheck, Download } from 'lucide-react';
 
 export function App() {
@@ -32,9 +35,28 @@ export function App() {
   const navigate = useNavigate();
   const selectedMemory = memories.find(m => m.id === selectedId) ?? null;
 
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+
   useEffect(() => {
-    document.title = 'Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar';
-  }, []);
+    document.title = pageTitle(pathname);
+    // Back and forward keep their place; a menu link starts at the top.
+    if (navigationType === 'PUSH') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
+
+  const handleAnswerQuestion = (question: StartedMemory) => {
+    setStartedFrom(question);
+    setIsAddModalOpen(true);
+  };
+
+  const daily = (
+    <DailyAlmanac
+      memories={memories}
+      onSelectMemory={(m) => setSelectedId(m.id)}
+      onOpenAddModal={() => setIsAddModalOpen(true)}
+      onAnswerQuestion={handleAnswerQuestion}
+    />
+  );
 
   const handleSaveMemory = (saved: MemoryItem) => setMemories(current =>
     // An entry deleted in another tab meanwhile is added back, not lost.
@@ -80,23 +102,13 @@ export function App() {
       />
 
       {/* Main Content Area */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen lg:min-h-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 min-h-screen outline-none">
 
         <VaultNotices />
 
         <Routes>
-          <Route path="/" element={<Navigate to="/almanac" replace />} />
-
-          <Route
-            path="/almanac"
-            element={
-              <DailyAlmanac
-                memories={memories}
-                onSelectMemory={(m) => setSelectedId(m.id)}
-                onOpenAddModal={() => setIsAddModalOpen(true)}
-              />
-            }
-          />
+          <Route path="/" element={daily} />
+          <Route path="/almanac" element={daily} />
 
           <Route
             path="/vault"
@@ -123,7 +135,7 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-stone-900 text-amber-100/80 border-t border-amber-900/60 py-10 px-4 mt-16 no-print">
+      <footer className="bg-stone-900 text-amber-100/80 border-t border-amber-900/60 pt-10 pb-28 lg:pb-10 px-4 mt-16 no-print">
         <div className="max-w-7xl mx-auto flex flex-col gap-6 font-garamond">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center space-x-3">
@@ -135,7 +147,7 @@ export function App() {
                   KEEPSAKE ALMANAC
                 </p>
                 <p className="text-xs text-amber-300/60">
-                  Live Domain: keepsakealmanac.com • Cloudflare Edge Network
+                  A free family vault and daily almanac
                 </p>
               </div>
             </div>
@@ -165,13 +177,17 @@ export function App() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-amber-900/60 text-xs">
-            <div className="flex items-center space-x-4 text-amber-300/80">
-              <a href="/privacy/" className="hover:text-amber-100 transition py-1 sm:py-0">Privacy Policy</a>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 text-amber-300/80">
+              <a href="/guides/" className="hover:text-amber-100 transition py-3 sm:py-0">Guides</a>
               <span className="text-amber-800">•</span>
-              <a href="/terms/" className="hover:text-amber-100 transition py-1 sm:py-0">Terms of Service</a>
+              <a href="/about/" className="hover:text-amber-100 transition py-3 sm:py-0">About</a>
+              <span className="text-amber-800">•</span>
+              <a href="/privacy/" className="hover:text-amber-100 transition py-3 sm:py-0">Privacy Policy</a>
+              <span className="text-amber-800">•</span>
+              <a href="/terms/" className="hover:text-amber-100 transition py-3 sm:py-0">Terms of Service</a>
               <span className="text-amber-800">•</span>
               {/* public/analytics-choice.js answers this button */}
-              <button type="button" data-analytics-choice className="hover:text-amber-100 transition py-1 sm:py-0">Analytics Choice</button>
+              <button type="button" data-analytics-choice className="hover:text-amber-100 transition py-3 sm:py-0">Analytics Choice</button>
             </div>
             <p className="text-amber-200">
               © {new Date().getFullYear()} Oak and Main Developers LLC. All Rights Reserved.
@@ -179,6 +195,8 @@ export function App() {
           </div>
         </div>
       </footer>
+
+      <PhoneNav onOpenAddModal={() => setIsAddModalOpen(true)} />
 
       {/* Modals */}
       <AddMemoryModal

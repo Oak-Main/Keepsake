@@ -64,11 +64,23 @@
       "path": "/",
       "file": "index.html",
       "title": "Keepsake Almanac — Family Milestone Vault & Daily Heritage Calendar",
-      "description": "Capture life's most precious milestones, daily heritage history, family stories, anniversaries, and personal legacy in an elegant digital keepsake almanac.",
+      "description": "A free place to keep your family's stories, recipes and dates. One question a day, birthdays that come round each year, and no account. It all stays in your browser.",
       "fact_ids": [
         "ka-family-milestone-vault",
         "ka-privacy-no-sale",
         "nara-family-archives-preservation",
+        "loc-personal-digital-archiving"
+      ]
+    },
+    {
+      "id": "about",
+      "path": "/about/",
+      "file": "about/index.html",
+      "title": "About Keepsake Almanac: How It Works and Where Entries Live",
+      "description": "How Keepsake Almanac works, where your family's entries are kept, how to back them up, and how it compares with a printed book, a cloud service or social media.",
+      "fact_ids": [
+        "ka-family-milestone-vault",
+        "ka-privacy-no-sale",
         "loc-personal-digital-archiving"
       ]
     },

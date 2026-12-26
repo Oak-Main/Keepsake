@@ -1,12 +1,8 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 
 export const NotFound: React.FC = () => {
-  useEffect(() => {
-    document.title = 'Page Not Found — Keepsake Almanac';
-  }, []);
-
   return (
     <div className="max-w-lg mx-auto text-center py-16 space-y-5 animate-fade-in">
       <BookOpen className="w-12 h-12 text-amber-400 mx-auto" aria-hidden="true" />

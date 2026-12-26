@@ -57,6 +57,16 @@ export function nextOccurrence(event: Dated, today: string): string | null {
   return thisYear !== null && thisYear >= today ? thisYear : inYear(event.date, now.year + 1);
 }
 
+// Events still to come, soonest first, each with the next day it falls on.
+export function upcomingEvents(events: CalendarEvent[], today: string): { evt: CalendarEvent; next: string }[] {
+  return events
+    .flatMap(evt => {
+      const next = nextOccurrence(evt, today);
+      return next ? [{ evt, next }] : [];
+    })
+    .sort((a, b) => a.next.localeCompare(b.next));
+}
+
 export function daysBetween(from: string, to: string): number {
   return Math.round((toUTC(to) - toUTC(from)) / 86400000);
 }

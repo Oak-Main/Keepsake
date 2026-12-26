@@ -1,23 +1,29 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight } from 'lucide-react';
+import { Calendar, Moon, Wind, Compass, Sparkles, BookOpen, Award, ArrowRight, Gift } from 'lucide-react';
+import { questionFor } from '../data/dailyQuestions';
 import type { MemoryItem } from '../data/keepsakeData';
 import { useToday } from '../hooks/useToday';
 import { useVaultCollection } from '../hooks/useVault';
 import { buildTodayAlmanac } from '../utils/almanac';
+import { countdown, formatDay, upcomingEvents } from '../utils/dates';
 import { onThisDay } from '../utils/onThisDay';
+import type { StartedMemory } from '../utils/startLinks';
+import { isSample } from '../utils/vaultRecords';
 import { AeoAlmanacReference } from './AeoAlmanacReference';
 
 interface DailyAlmanacProps {
   memories: MemoryItem[];
   onSelectMemory: (mem: MemoryItem) => void;
   onOpenAddModal: () => void;
+  onAnswerQuestion: (question: StartedMemory) => void;
 }
 
 export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
   memories,
   onSelectMemory,
-  onOpenAddModal
+  onOpenAddModal,
+  onAnswerQuestion
 }) => {
   const featuredMemory = memories.find(m => m.isFavorite) || memories[0];
 
@@ -27,50 +33,109 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
   const todaysEntries = onThisDay(today, memories, events, capsules);
   const almanac = useMemo(() => buildTodayAlmanac(new Date(`${today}T12:00:00`)), [today]);
 
-  const heritagePrompts = [
-    "What was the first dish your grandmother taught you to bake?",
-    "Where were you when the family first gathered at the lake cottage?",
-    "What is the oldest piece of advice passed down from Great-Grandfather Arthur?",
-    "Which song played at your parents' wedding ceremony?"
-  ];
-  // Picked once, so the question stays put while the page is open.
-  const [promptIndex] = useState(() => Math.floor(Math.random() * heritagePrompts.length));
+  const question = questionFor(today);
+  const comingUp = upcomingEvents(events, today).slice(0, 3);
+  const hasOwnMemory = memories.some(m => !isSample('memories', m.id));
 
   return (
     <article id="keepsake-almanac-home" className="space-y-8 animate-fade-in">
 
       {/* Hero Almanac Cover Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-amber-950 to-stone-900 text-amber-50 p-6 sm:p-10 shadow-xl border border-amber-800/40">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-stone-900 via-amber-950 to-stone-900 text-amber-50 p-5 sm:p-10 shadow-xl border border-amber-800/40">
         <div className="absolute -right-10 -bottom-10 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute right-12 top-8 text-amber-500/10 text-9xl font-serif-title pointer-events-none font-bold">
+        <div className="hidden lg:block absolute right-12 top-8 text-amber-500/10 text-9xl font-serif-title pointer-events-none font-bold" aria-hidden="true">
           {today.slice(0, 4)}
         </div>
 
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 bg-amber-500/20 border border-amber-400/30 rounded-full text-xs font-medium text-amber-300">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Daily Heritage Digest — {almanac.dateString}</span>
+        <div className="relative z-10 max-w-3xl space-y-3 sm:space-y-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-amber-200">
+            <span className="flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-amber-300" aria-hidden="true" />
+              {almanac.dateString}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Moon className="w-4 h-4 text-amber-300" aria-hidden="true" />
+              {almanac.lunarPhase}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Compass className="w-4 h-4 text-amber-300" aria-hidden="true" />
+              {almanac.seasonName}
+            </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-serif-title font-bold text-amber-100 tracking-tight leading-tight">
-            Preserving Every Season of Our Family Story
+          <h2 className="text-2xl sm:text-4xl font-serif-title font-bold text-amber-100 tracking-tight leading-tight">
+            Keep your family's stories, a day at a time
           </h2>
 
-          <p className="text-amber-200/80 font-garamond text-lg sm:text-xl leading-relaxed">
-            Welcome to your living keepsake. Record daily memories, safeguard heirloom recipes, track milestones across generations, and pass forward timeless family wisdom.
+          <p className="hidden sm:block text-amber-200/90 font-garamond text-xl leading-relaxed">
+            Write down a memory, a recipe or a birthday, and find it again when someone asks. It's free, there's no account, and it stays in your browser.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium text-amber-200">
-            <div className="flex items-center space-x-1.5 bg-stone-800/60 px-3 py-1.5 rounded-lg border border-amber-700/30">
-              <Moon className="w-4 h-4 text-amber-300" />
-              <span>{almanac.lunarPhase}</span>
-            </div>
-            <div className="flex items-center space-x-1.5 bg-stone-800/60 px-3 py-1.5 rounded-lg border border-amber-700/30">
-              <Compass className="w-4 h-4 text-amber-400" />
-              <span>{almanac.seasonName}</span>
-            </div>
+          <div className="hidden sm:flex flex-wrap gap-3 pt-2">
+            <button
+              onClick={onOpenAddModal}
+              className="min-h-11 px-5 bg-amber-200 hover:bg-amber-100 text-amber-950 font-semibold text-sm rounded-lg transition"
+            >
+              {hasOwnMemory ? 'Add a memory' : 'Add your first memory'}
+            </button>
+            <a
+              href="/guides/"
+              className="min-h-11 px-5 inline-flex items-center border border-amber-300/60 hover:bg-amber-900/60 text-amber-100 font-semibold text-sm rounded-lg transition"
+            >
+              See the questions
+            </a>
           </div>
         </div>
+      </div>
+
+      {/* Today's question and the next family dates */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section aria-labelledby="todays-question" className="bg-amber-100/60 rounded-2xl p-5 sm:p-8 border border-amber-300/70 shadow-sm flex flex-col gap-4">
+          <h3 id="todays-question" className="flex items-center gap-2 text-amber-900 font-serif-title font-bold text-lg">
+            <BookOpen className="w-5 h-5 text-amber-700" aria-hidden="true" />
+            Today's question
+          </h3>
+          <p className="text-stone-900 font-garamond text-2xl leading-snug flex-1">{question.title}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <button
+              onClick={() => onAnswerQuestion(question)}
+              className="min-h-11 px-5 bg-amber-900 hover:bg-amber-950 text-amber-100 font-medium text-base rounded-lg transition inline-flex items-center gap-2"
+            >
+              Answer it
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <a href="/guides/" className="inline-flex items-center min-h-11 text-base font-medium text-amber-900 underline underline-offset-4">
+              More questions
+            </a>
+          </div>
+        </section>
+
+        <section aria-labelledby="coming-up" className="bg-white/90 rounded-2xl p-5 sm:p-8 border border-amber-200/80 shadow-sm flex flex-col gap-4">
+          <h3 id="coming-up" className="flex items-center gap-2 text-stone-900 font-serif-title font-bold text-lg">
+            <Gift className="w-5 h-5 text-amber-700" aria-hidden="true" />
+            Coming up
+          </h3>
+          {comingUp.length > 0 ? (
+            <ul className="flex-1 divide-y divide-amber-200/70">
+              {comingUp.map(({ evt, next }) => (
+                <li key={evt.id} className="py-2 first:pt-0 flex items-baseline justify-between gap-4">
+                  <span className="text-stone-900 font-medium text-base">
+                    {evt.title}
+                    <span className="block text-sm font-normal text-stone-600">{formatDay(next)}</span>
+                  </span>
+                  <span className="text-sm text-amber-900 whitespace-nowrap">{countdown(today, next)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="flex-1 text-stone-700 font-garamond text-lg">
+              No dates yet. Add a birthday or an anniversary, and it will come round here every year.
+            </p>
+          )}
+          <Link to="/calendar" className="inline-flex items-center min-h-11 self-start text-base font-medium text-amber-900 underline underline-offset-4">
+            {comingUp.length > 0 ? 'Open the calendar' : 'Add a date'}
+          </Link>
+        </section>
       </div>
 
       {/* Main Grid: On This Day & Weather Lore */}
@@ -94,7 +159,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
             </div>
             <button
               onClick={onOpenAddModal}
-              className="text-xs font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-4"
+              className="hidden sm:block text-xs font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-4"
             >
               + Record Event
             </button>
@@ -135,13 +200,13 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 space-y-3">
-              <p className="text-stone-500 font-garamond italic">
+            <div className="text-center py-4 space-y-1">
+              <p className="text-stone-600 font-garamond text-lg italic">
                 No family history has been recorded for {almanac.dateString} yet.
               </p>
               <button
                 onClick={onOpenAddModal}
-                className="text-sm font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-4"
+                className="min-h-11 text-base font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-4"
               >
                 Be the first to add one
               </button>
@@ -164,24 +229,6 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
             <p className="text-xs text-amber-300/70">
               A traditional weather saying.
             </p>
-          </div>
-
-          {/* Daily Prompt / Memory Generator */}
-          <div className="bg-amber-100/60 rounded-2xl p-6 border border-amber-300/70 shadow-sm space-y-4">
-            <div className="flex items-center space-x-2 text-amber-900 font-serif-title font-bold text-base">
-              <BookOpen className="w-5 h-5 text-amber-700" />
-              <span>Today's Legacy Prompt</span>
-            </div>
-            <p className="text-stone-800 font-garamond text-base italic">
-              "{heritagePrompts[promptIndex]}"
-            </p>
-            <button
-              onClick={onOpenAddModal}
-              className="w-full py-2 bg-amber-900 hover:bg-amber-950 text-amber-100 font-medium text-xs rounded-lg transition flex items-center justify-center space-x-2 shadow-xs"
-            >
-              <span>Record Answer in Vault</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
 
         </div>
@@ -225,7 +272,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
               <h4 className="text-2xl font-serif-title font-bold text-stone-900">
                 {featuredMemory.title}
               </h4>
-              <div className="flex items-center space-x-3 text-xs text-amber-900/80 font-medium">
+              <div className="flex flex-wrap items-center gap-x-3 text-xs text-amber-900 font-medium">
                 <span>By {featuredMemory.author}</span>
                 <span>•</span>
                 <span>{featuredMemory.date}</span>
@@ -238,7 +285,7 @@ export const DailyAlmanac: React.FC<DailyAlmanacProps> = ({
               <div className="pt-2 flex items-center space-x-3">
                 <button
                   onClick={() => onSelectMemory(featuredMemory)}
-                  className="px-4 py-2 bg-amber-800 hover:bg-amber-900 text-amber-50 font-medium text-xs rounded-lg transition"
+                  className="min-h-11 px-4 bg-amber-800 hover:bg-amber-900 text-amber-50 font-medium text-sm rounded-lg transition"
                 >
                   View Full Memory & Notes
                 </button>
