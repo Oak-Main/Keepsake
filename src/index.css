@@ -61,6 +61,18 @@
   animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* The phone menu bar clears the home indicator on phones without a button, and
+   the analytics question (public/analytics-choice.js) sits above the bar. */
+.phone-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (width < 64rem) {
+  #ka-analytics-choice {
+    bottom: calc(4rem + 1px + env(safe-area-inset-bottom)) !important;
+    z-index: 30 !important;
+  }
+}
+
 /* Print Optimization */
 @media print {
   body {

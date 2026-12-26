@@ -1,3 +1,5 @@
+import { APP_PAGES } from "../src/utils/pageInfo";
+
 interface Env {
   ASSETS: Fetcher;
   AEO_MD_KV?: KVNamespace;
@@ -5,17 +7,27 @@ interface Env {
 
 const CANONICAL_HOST = "keepsakealmanac.com";
 const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`;
-// Client-side routes (src/App.tsx) listed in public/sitemap.xml.
-const SPA_ROUTES = new Set<string>(["/almanac", "/vault", "/calendar", "/heritage", "/capsules", "/export"]);
 const SAFE_MD_PATH =/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
+// Every page in aeo.config.json has a text copy.
 const ALLOWED_MD_PATHS = new Set<string>([
   "/llms.txt",
   "/index.md",
+  "/about.md",
   "/guides.md",
   "/how-to-record-family-stories.md",
   "/preserve-old-family-photos.md",
   "/family-milestones-by-age.md",
+  "/questions-to-ask-grandparents.md",
+  "/questions-to-ask-your-grandmother.md",
+  "/questions-to-ask-your-grandfather.md",
+  "/questions-to-ask-your-parents.md",
+  "/questions-to-ask-a-dying-loved-one.md",
+  "/family-recipe-questions.md",
+  "/family-reunion-questions.md",
+  "/holiday-gathering-questions.md",
+  "/memory-box-ideas.md",
+  "/babys-first-year-keepsake-checklist.md",
 ]);
 
 function normalizeMdPath(pathname: string): string | null {
@@ -121,13 +133,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // The tool pages are client-side routes served from the one index.html, whose canonical and
   // og:url name the home page. Left alone, every tool page tells search engines it is a copy of
   // the home page (IMP-06, RC-03). Point both at the page's own address, without a trailing
-  // slash, which is the form the sitemap lists and the app's navigation links to.
+  // slash, which is the form the sitemap lists and the app's navigation links to. Each page also
+  // gets its own title and description.
   const spaRoute = p.replace(/\/+$/, "");
-  if (response.status === 200 && ct.includes("text/html") && SPA_ROUTES.has(spaRoute)) {
+  const page = Object.hasOwn(APP_PAGES, spaRoute) ? APP_PAGES[spaRoute] : undefined;
+  if (response.status === 200 && ct.includes("text/html") && page) {
     const self = `${CANONICAL_ORIGIN}${spaRoute}`;
     response = new HTMLRewriter()
       .on('link[rel="canonical"]', { element: (el) => el.setAttribute("href", self) })
       .on('meta[property="og:url"]', { element: (el) => el.setAttribute("content", self) })
+      .on("title", { element: (el) => el.setInnerContent(page.title) })
+      .on('meta[property="og:title"], meta[name="twitter:title"]', {
+        element: (el) => el.setAttribute("content", page.title),
+      })
+      .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', {
+        element: (el) => el.setAttribute("content", page.description),
+      })
       .transform(response);
   }
 

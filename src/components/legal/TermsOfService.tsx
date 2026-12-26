@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scroll } from 'lucide-react';
 
@@ -7,10 +7,6 @@ const LAST_UPDATED = 'November 13, 2026';
 // Served live by the fleet-legal-pages worker; keep in step (see PrivacyPolicy.tsx).
 
 export const TermsOfService: React.FC = () => {
-  useEffect(() => {
-    document.title = 'Terms of Service — Keepsake Almanac';
-  }, []);
-
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
       <div className="bg-white/90 rounded-2xl p-6 sm:p-10 border border-amber-200/80 shadow-sm space-y-6">

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 
@@ -9,10 +9,6 @@ const LAST_UPDATED = 'December 24, 2026';
 // step with it; the footer links load that version directly.
 
 export const PrivacyPolicy: React.FC = () => {
-  useEffect(() => {
-    document.title = 'Privacy Policy — Keepsake Almanac';
-  }, []);
-
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
       <div className="bg-white/90 rounded-2xl p-6 sm:p-10 border border-amber-200/80 shadow-sm space-y-6">

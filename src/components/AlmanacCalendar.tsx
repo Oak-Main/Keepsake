@@ -4,7 +4,7 @@ import type { CalendarEvent } from '../data/keepsakeData';
 import { useVaultCollection } from '../hooks/useVault';
 import { useStartLink } from '../hooks/useStartLink';
 import { useToday } from '../hooks/useToday';
-import { countdown, daysInMonth as countDays, formatDay, nextOccurrence, occursOn, parseDay, repeatsYearly } from '../utils/dates';
+import { countdown, daysInMonth as countDays, formatDay, nextOccurrence, occursOn, parseDay, repeatsYearly, upcomingEvents } from '../utils/dates';
 import { startedEvent } from '../utils/startLinks';
 import { isSample } from '../utils/vaultRecords';
 import { EntryActions } from './EntryActions';
@@ -105,15 +105,10 @@ export const AlmanacCalendar: React.FC = () => {
     closeForm();
   };
 
-  const upcoming: { evt: CalendarEvent; next: string }[] = [];
-  const past: CalendarEvent[] = [];
-  for (const evt of events) {
-    const next = nextOccurrence(evt, today);
-    if (next) upcoming.push({ evt, next });
-    else past.push(evt);
-  }
-  upcoming.sort((a, b) => a.next.localeCompare(b.next));
-  past.sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = upcomingEvents(events, today);
+  const past = events
+    .filter(evt => !nextOccurrence(evt, today))
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   const actions = (evt: CalendarEvent) => !isSample('calendarEvents', evt.id) && (
     <EntryActions dark title={evt.title} onEdit={() => startEditing(evt)} onDelete={() => handleDelete(evt.id)} />

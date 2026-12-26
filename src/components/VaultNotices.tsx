@@ -3,8 +3,8 @@ import { useHasSamples, useVaultStatus } from '../hooks/useVault';
 import { downloadBackup } from '../utils/backupFile';
 import { vault } from '../utils/vaultStore';
 
-const BOX = 'mb-6 text-sm rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 no-print border';
-const ACTION = 'underline font-medium whitespace-nowrap py-1 sm:py-0';
+const BOX = 'mb-4 sm:mb-6 text-sm rounded-lg px-3 py-1 sm:py-2 flex flex-wrap items-center justify-between gap-x-4 no-print border';
+const ACTION = 'underline font-medium whitespace-nowrap py-3 sm:py-1';
 
 export const VaultNotices: React.FC = () => {
   const { saveFailed, hadUnreadable } = useVaultStatus();
@@ -35,8 +35,7 @@ export const VaultNotices: React.FC = () => {
       {hasSamples && (
         <div className={`${BOX} bg-blue-50 border-blue-200 text-blue-900`}>
           <span>
-            The Harrison and Sterling entries are samples that show how Keepsake Almanac works. Clearing them keeps
-            everything you've added yourself.
+            The Harrison and Sterling entries are samples. Clearing them keeps everything you've added.
           </span>
           <button onClick={() => vault.clearSamples()} className={ACTION}>Clear samples</button>
         </div>
