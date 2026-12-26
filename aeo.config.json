@@ -77,7 +77,7 @@
       "path": "/guides/",
       "file": "guides/index.html",
       "title": "Keepsake Almanac Guides: Questions, Recording, and Family Memory",
-      "description": "Every Keepsake Almanac guide in one place — questions to ask grandparents, parents, and a dying loved one; recording methods; recipes; reunions; holidays; and preserving what survives.",
+      "description": "Every Keepsake Almanac guide in one place: questions to ask grandparents, parents, and a dying loved one; recording methods; recipes; reunions; holidays; and preserving what survives.",
       "fact_ids": [
         "nara-family-archives-preservation",
         "loc-personal-digital-archiving"
@@ -88,7 +88,7 @@
       "path": "/how-to-record-family-stories/",
       "file": "how-to-record-family-stories/index.html",
       "title": "How to Record Family Stories So They Actually Survive",
-      "description": "A practical guide to recording family stories: the equipment you already own, the interview technique that works, and how to save recordings so they outlive any app.",
+      "description": "How to record family stories with the phone you own: setup, consent, a one-hour interview plan, remote calls, file names, transcripts and backups that last.",
       "fact_ids": [
         "loc-personal-digital-archiving"
       ]
@@ -98,7 +98,7 @@
       "path": "/preserve-old-family-photos/",
       "file": "preserve-old-family-photos/index.html",
       "title": "How to Preserve Old Family Photos (and Digitize Them Properly)",
-      "description": "How to preserve old family photographs: safe storage, scanning at the right resolution, labeling before the names are lost, and the backup rule that saves digitized collections.",
+      "description": "How to preserve old family photos: safe storage, what scan resolution to use, labeling without damage, naming unknown faces, albums, water damage and backups.",
       "fact_ids": [
         "nara-family-archives-preservation",
         "loc-personal-digital-archiving"
@@ -109,10 +109,90 @@
       "path": "/family-milestones-by-age/",
       "file": "family-milestones-by-age/index.html",
       "title": "Family Milestones by Age: What to Record in Every Year of Life",
-      "description": "A family-first list of milestones worth recording at every age — first years, school years, adolescence, adulthood, and the elder years most families forget to document.",
+      "description": "Family milestones worth recording at every age, from a baby's first laugh to a great-grandparent's stories, with yearly birthday questions and a ten-minute habit.",
       "fact_ids": [
         "ka-family-milestone-vault"
       ]
+    },
+    {
+      "id": "questions-to-ask-grandparents",
+      "path": "/questions-to-ask-grandparents/",
+      "file": "questions-to-ask-grandparents/index.html",
+      "title": "Questions to Ask Your Grandparents (Before You Can't)",
+      "description": "40 questions to ask your grandparents, grouped by childhood, love, work and hard years, with a birth-year table, help for memory loss, and a way to save each answer.",
+      "fact_ids": []
+    },
+    {
+      "id": "questions-to-ask-your-grandmother",
+      "path": "/questions-to-ask-your-grandmother/",
+      "file": "questions-to-ask-your-grandmother/index.html",
+      "title": "Questions to Ask Your Grandmother (Her Life, In Her Words)",
+      "description": "Questions to ask your grandmother about her girlhood, her mother, her work, her choices and the skills only she has, plus how to learn one from her and save her answers.",
+      "fact_ids": []
+    },
+    {
+      "id": "questions-to-ask-your-grandfather",
+      "path": "/questions-to-ask-your-grandfather/",
+      "file": "questions-to-ask-your-grandfather/index.html",
+      "title": "Questions to Ask Your Grandfather (The Life He Rarely Talks About)",
+      "description": "Questions to ask your grandfather about work, places, machines, family and military service, with side-by-side ways to get him talking and how to request service records.",
+      "fact_ids": []
+    },
+    {
+      "id": "questions-to-ask-your-parents",
+      "path": "/questions-to-ask-your-parents/",
+      "file": "questions-to-ask-your-parents/index.html",
+      "title": "Questions to Ask Your Parents (While the Answers Are Still There)",
+      "description": "34 questions to ask your mom or dad about their life before you, their marriage, raising you and what they still want, plus the practical and health questions worth writing down.",
+      "fact_ids": []
+    },
+    {
+      "id": "questions-to-ask-a-dying-loved-one",
+      "path": "/questions-to-ask-a-dying-loved-one/",
+      "file": "questions-to-ask-a-dying-loved-one/index.html",
+      "title": "Questions to Ask a Dying Loved One (Gently, and In Their Time)",
+      "description": "Gentle questions for the end of a life, what to say when there are no questions left, how to sit with someone who cannot answer, and what to write down the same night.",
+      "fact_ids": []
+    },
+    {
+      "id": "family-recipe-questions",
+      "path": "/family-recipe-questions/",
+      "file": "family-recipe-questions/index.html",
+      "title": "Family Recipe Questions: The Ones That Save the Dish",
+      "description": "What to ask about a family recipe before the cook is gone: the missing measurements, the technique, the story, a cook-along plan, a recipe template and what needs a safety check.",
+      "fact_ids": []
+    },
+    {
+      "id": "family-reunion-questions",
+      "path": "/family-reunion-questions/",
+      "file": "family-reunion-questions/index.html",
+      "title": "Family Reunion Questions That Unlock the Old Stories",
+      "description": "Family reunion questions for tables, cousins, elders and kids, plus games that collect stories, a one-day plan, a photo-naming table and what to do in the week after.",
+      "fact_ids": []
+    },
+    {
+      "id": "holiday-gathering-questions",
+      "path": "/holiday-gathering-questions/",
+      "file": "holiday-gathering-questions/index.html",
+      "title": "Holiday Gathering Questions for the Whole Table",
+      "description": "Holiday gathering questions for Thanksgiving, Christmas and any big family meal: openers, table rounds, questions for kids and elders, and what to do with an empty chair.",
+      "fact_ids": []
+    },
+    {
+      "id": "memory-box-ideas",
+      "path": "/memory-box-ideas/",
+      "file": "memory-box-ideas/index.html",
+      "title": "Memory Box Ideas: What to Save and What to Let Go",
+      "description": "What to put in a memory box, what to leave out, how to label and store it so paper, photos and cloth last, plus ideas for babies, couples, grandparents and grief.",
+      "fact_ids": []
+    },
+    {
+      "id": "babys-first-year-keepsake-checklist",
+      "path": "/babys-first-year-keepsake-checklist/",
+      "file": "babys-first-year-keepsake-checklist/index.html",
+      "title": "Baby's First Year Keepsake Checklist: What to Actually Keep",
+      "description": "A realistic first-year keepsake checklist: what to save from the birth, one small job a month, how to store tiny clothes and prints, and what to skip without guilt.",
+      "fact_ids": []
     }
   ],
   "fanout_queries": [

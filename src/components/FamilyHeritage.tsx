@@ -1,7 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { Shield, MapPin, Plus } from 'lucide-react';
 import type { FamilyMember } from '../data/keepsakeData';
+import { useStartLink } from '../hooks/useStartLink';
 import { useVaultCollection } from '../hooks/useVault';
+import { startsPerson } from '../utils/startLinks';
 import { isSample } from '../utils/vaultRecords';
 import { EntryActions } from './EntryActions';
 import { RecommendedResources } from './RecommendedResources';
@@ -10,7 +12,7 @@ export const FamilyHeritage: React.FC = () => {
   const [familyMembers, setFamilyMembers] = useVaultCollection('familyMembers');
   const showsSamples = familyMembers.some(m => isSample('familyMembers', m.id));
   const [selectedGen, setSelectedGen] = useState<string>('All');
-  const [showAddMember, setShowAddMember] = useState<boolean>(false);
+  const [showAddMember, setShowAddMember] = useState<boolean>(useStartLink(startsPerson));
   const [editingId, setEditingId] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 

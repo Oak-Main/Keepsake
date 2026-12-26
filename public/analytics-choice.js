@@ -78,7 +78,9 @@
     inner.append(text, buttons);
     bar.append(inner);
     var style = document.createElement('style');
-    style.textContent = '@media print{#ka-analytics-choice{display:none}}';
+    // An open form has its Save button where the bar sits, so the bar waits.
+    style.textContent = '@media print{#ka-analytics-choice{display:none}}' +
+      'body:has([aria-modal="true"]) #ka-analytics-choice{display:none}';
     bar.append(style);
     document.body.append(bar);
     document.body.style.paddingBottom = bar.offsetHeight + 'px';

@@ -16,13 +16,17 @@ import { RestoreBackup } from './components/RestoreBackup';
 import { VaultNotices } from './components/VaultNotices';
 import type { MemoryItem, MemoryNote } from './data/keepsakeData';
 import { useVaultCollection } from './hooks/useVault';
+import { useStartLink } from './hooks/useStartLink';
 import { downloadBackup } from './utils/backupFile';
+import { startedMemory } from './utils/startLinks';
 import { Globe, ShieldCheck, Download } from 'lucide-react';
 
 export function App() {
   const [memories, setMemories] = useVaultCollection('memories');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const linkedMemory = useStartLink(startedMemory);
+  const [startedFrom, setStartedFrom] = useState(linkedMemory);
+  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(linkedMemory !== null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingMemory, setEditingMemory] = useState<MemoryItem | null>(null);
   const navigate = useNavigate();
@@ -178,10 +182,11 @@ export function App() {
 
       {/* Modals */}
       <AddMemoryModal
-        key={editingMemory?.id ?? 'new'}
+        key={editingMemory?.id ?? startedFrom?.title ?? 'new'}
         isOpen={isAddModalOpen || editingMemory !== null}
         editing={editingMemory}
-        onClose={() => { setIsAddModalOpen(false); setEditingMemory(null); }}
+        startedFrom={startedFrom}
+        onClose={() => { setIsAddModalOpen(false); setEditingMemory(null); setStartedFrom(null); }}
         onSaveMemory={handleSaveMemory}
       />
 
