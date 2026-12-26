@@ -4,10 +4,12 @@ import { X, Sparkles } from 'lucide-react';
 import type { MemoryItem } from '../data/keepsakeData';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { toLocalISODate } from '../utils/almanac';
+import type { StartedMemory } from '../utils/startLinks';
 
 interface AddMemoryModalProps {
   isOpen: boolean;
   editing: MemoryItem | null; // the memory to change, or null for a new one
+  startedFrom: StartedMemory | null; // a question brought from one of the guides
   onClose: () => void;
   onSaveMemory: (memory: MemoryItem) => boolean; // whether it was saved
 }
@@ -19,20 +21,21 @@ function summarize(story: string): string {
 export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
   isOpen,
   editing,
+  startedFrom,
   onClose,
   onSaveMemory
 }) => {
-  const [title, setTitle] = useState(editing?.title ?? '');
+  const [title, setTitle] = useState(editing?.title ?? startedFrom?.title ?? '');
   // null until the visitor picks a date, so a page left open overnight still
   // offers today's date.
   const [pickedDate, setPickedDate] = useState<string | null>(editing?.date ?? null);
   const date = pickedDate ?? toLocalISODate(new Date());
-  const [category, setCategory] = useState<MemoryItem['category']>(editing?.category ?? 'Milestone');
+  const [category, setCategory] = useState<MemoryItem['category']>(editing?.category ?? startedFrom?.category ?? 'Milestone');
   const [author, setAuthor] = useState(editing?.author ?? '');
-  const [generation, setGeneration] = useState(editing?.generation ?? 'Current Gen');
+  const [generation, setGeneration] = useState(editing?.generation ?? startedFrom?.generation ?? 'Current Gen');
   const [location, setLocation] = useState(editing?.location ?? '');
   const [fullStory, setFullStory] = useState(editing?.fullStory ?? '');
-  const [tags, setTags] = useState(editing ? editing.tags.join(', ') : 'Family, Milestone');
+  const [tags, setTags] = useState(editing ? editing.tags.join(', ') : `Family, ${category}`);
   const [imageUrl, setImageUrl] = useState(editing?.imageUrl ?? '');
 
   const dialogRef = useModalDismiss<HTMLDivElement>(isOpen, onClose);

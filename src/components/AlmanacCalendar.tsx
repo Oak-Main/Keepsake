@@ -2,8 +2,10 @@ import React, { useRef, useState } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Gift, Bell } from 'lucide-react';
 import type { CalendarEvent } from '../data/keepsakeData';
 import { useVaultCollection } from '../hooks/useVault';
+import { useStartLink } from '../hooks/useStartLink';
 import { useToday } from '../hooks/useToday';
 import { countdown, daysInMonth as countDays, formatDay, nextOccurrence, occursOn, parseDay, repeatsYearly } from '../utils/dates';
+import { startedEvent } from '../utils/startLinks';
 import { isSample } from '../utils/vaultRecords';
 import { EntryActions } from './EntryActions';
 
@@ -22,13 +24,14 @@ export const AlmanacCalendar: React.FC = () => {
   const [viewYear, setViewYear] = useState<number>(() => Number(today.slice(0, 4)));
   const [currentMonthIndex, setCurrentMonthIndex] = useState<number>(() => Number(today.slice(5, 7)) - 1);
   const [events, setEvents] = useVaultCollection('calendarEvents');
-  const [showAddEvent, setShowAddEvent] = useState<boolean>(false);
+  const started = useStartLink(startedEvent);
+  const [showAddEvent, setShowAddEvent] = useState<boolean>(started !== null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
 
-  const [newEventTitle, setNewEventTitle] = useState('');
+  const [newEventTitle, setNewEventTitle] = useState(started?.title ?? '');
   const [newEventDate, setNewEventDate] = useState('');
-  const [newEventType, setNewEventType] = useState<CalendarEvent['type']>('Birthday');
+  const [newEventType, setNewEventType] = useState<CalendarEvent['type']>(started?.type ?? 'Birthday');
   const [newEventNotes, setNewEventNotes] = useState('');
   const [newEventRepeats, setNewEventRepeats] = useState(true);
 

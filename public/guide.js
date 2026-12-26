@@ -1,0 +1,5 @@
+// The "Print this guide" button. It stays hidden without JavaScript.
+document.querySelectorAll('[data-print]').forEach(function (button) {
+  button.hidden = false;
+  button.addEventListener('click', function () { window.print(); });
+});

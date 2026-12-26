@@ -85,6 +85,8 @@ def extract_article_markdown(html_text: str, canonical_url: str, route: str, fal
     soup = BeautifulSoup(html_text, "html.parser")
     for junk in soup(["script", "style", "template", "noscript", "svg", "form"]):
         junk.decompose()
+    for control in soup.select("a.save, .actions, .toc, .print"):
+        control.decompose()
 
     title_el = soup.find("h1") or soup.find("title")
     title = normalize_ws(title_el.get_text(" ", strip=True)) if title_el else fallback_title
