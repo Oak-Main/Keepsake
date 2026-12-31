@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-symbiotic-geo.mjs --dist-dir dist --domain-id dom_keepsakealmanac --canonical-origin https://keepsakealmanac.com --vertical EDITORIAL_GUIDE --citation https://www.archives.gov/preservation/family-archives --citation https://www.digitalpreservation.gov",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview"

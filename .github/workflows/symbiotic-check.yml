@@ -1,0 +1,48 @@
+name: Symbiotic AEO + GEO Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  symbiotic-aeo-geo-lint:
+    name: Symbiotic AEO + GEO Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Capture PR diff
+        run: |
+          git fetch origin "${GITHUB_BASE_REF:-main}" --depth=1 || true
+          git diff "origin/${GITHUB_BASE_REF:-main}...HEAD" > /tmp/caller-pr.diff || git diff HEAD~1..HEAD > /tmp/caller-pr.diff
+
+      - name: Run Symbiotic AEO + GEO Linter
+        run: |
+          node scripts/aeo-geo-lint.mjs \
+            --workspace-dir . \
+            --dist-dir dist \
+            --domain-id dom_keepsakealmanac \
+            --canonical-origin https://keepsakealmanac.com \
+            --vertical EDITORIAL_GUIDE \
+            --layout-lock-status STANDARD \
+            --diff-file /tmp/caller-pr.diff \
+            --report-out /tmp/aeo-geo-lint-report.json
